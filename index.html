@@ -1,0 +1,3595 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExecutiveFlow - Gestión Ejecutiva de Solicitudes</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #ec4899;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --executive-gold: #d4af37;
+        }
+
+        /* DARK MODE (default) */
+        [data-theme="dark"] {
+            --bg-body: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+            --bg-card: rgba(30,41,59,0.6);
+            --bg-card-hover: rgba(30,41,59,0.8);
+            --bg-input: rgba(255,255,255,0.05);
+            --bg-sidebar: rgba(15,23,42,0.95);
+            --bg-login: rgba(30,41,59,0.9);
+            --border-color: rgba(255,255,255,0.08);
+            --text-primary: #f8fafc;
+            --text-secondary: #e2e8f0;
+            --text-muted: #94a3b8;
+            --text-placeholder: #64748b;
+            --text-label: #cbd5e1;
+            --shadow-card: 0 10px 30px -5px rgba(0,0,0,0.3);
+        }
+
+        /* LIGHT MODE */
+        [data-theme="light"] {
+            --bg-body: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 50%, #cbd5e1 100%);
+            --bg-card: rgba(255,255,255,0.85);
+            --bg-card-hover: rgba(255,255,255,0.95);
+            --bg-input: rgba(255,255,255,0.9);
+            --bg-sidebar: rgba(255,255,255,0.95);
+            --bg-login: rgba(255,255,255,0.95);
+            --border-color: rgba(0,0,0,0.08);
+            --text-primary: #0f172a;
+            --text-secondary: #1e293b;
+            --text-muted: #64748b;
+            --text-placeholder: #94a3b8;
+            --text-label: #475569;
+            --shadow-card: 0 10px 30px -5px rgba(0,0,0,0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-body);
+            min-height: 100vh;
+            color: var(--text-secondary);
+            transition: background 0.3s ease;
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 200;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.125rem;
+            transition: all 0.2s;
+            box-shadow: var(--shadow-card);
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        /* Login Screen */
+        .login-screen {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-body);
+            padding: 2rem;
+        }
+
+        .login-card {
+            background: var(--bg-login);
+            backdrop-filter: blur(20px);
+            border-radius: 1.5rem;
+            padding: 3rem;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2);
+            border: 1px solid var(--border-color);
+        }
+
+        .login-logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .login-logo i {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .login-logo h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .login-logo p {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+        }
+
+        .login-error {
+            background: rgba(239,68,68,0.15);
+            color: #fca5a5;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+            display: none;
+            border: 1px solid rgba(239,68,68,0.2);
+        }
+
+        .login-error.show { display: block; }
+
+        .login-form .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .login-form label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-label);
+        }
+
+        .login-form input {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            font-size: 0.9375rem;
+            font-family: inherit;
+            transition: all 0.2s;
+            background: var(--bg-input);
+            color: var(--text-primary);
+        }
+
+        .login-form input::placeholder {
+            color: var(--text-placeholder);
+        }
+
+        .login-form input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99,102,241,0.2);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 1rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 0.75rem;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .login-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(99,102,241,0.4);
+        }
+
+        .login-hint {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .login-hint strong {
+            color: var(--text-secondary);
+        }
+
+        /* App Container */
+        .app-container {
+            display: none;
+            min-height: 100vh;
+        }
+
+        .app-container.active {
+            display: flex;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 300px;
+            background: var(--bg-sidebar);
+            backdrop-filter: blur(10px);
+            border-right: 1px solid var(--border-color);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-header {
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 1.5rem;
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .sidebar-logo i {
+            color: var(--primary);
+            font-size: 1.5rem;
+        }
+
+        .user-info {
+            margin-top: 1rem;
+            padding: 0.75rem;
+            background: var(--bg-input);
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 0.875rem;
+        }
+
+        .user-details {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .user-role {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .nav-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .nav-title {
+            font-size: 0.6875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+            font-weight: 700;
+            padding-left: 0.75rem;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.625rem 0.75rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+            font-size: 0.875rem;
+        }
+
+        .nav-item:hover {
+            background: rgba(99,102,241,0.1);
+            color: var(--text-secondary);
+        }
+
+        .nav-item.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .nav-item i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .nav-badge {
+            margin-left: auto;
+            background: var(--danger);
+            color: white;
+            padding: 0.125rem 0.5rem;
+            border-radius: 9999px;
+            font-size: 0.625rem;
+            font-weight: 700;
+        }
+
+        .new-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            background: var(--danger);
+            color: white;
+            padding: 0.125rem 0.5rem;
+            border-radius: 9999px;
+            font-size: 0.5625rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            animation: newPulse 1.6s ease-in-out infinite;
+        }
+
+        @keyframes newPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.5); }
+            50% { box-shadow: 0 0 0 5px rgba(239,68,68,0); }
+        }
+
+        .request-card.unread {
+            border-color: var(--danger);
+            background: rgba(239,68,68,0.07);
+            box-shadow: 0 0 0 1px rgba(239,68,68,0.35);
+        }
+        .request-card.unread:hover { background: rgba(239,68,68,0.1); }
+        .request-card.unread::before { opacity: 1; background: var(--danger); width: 5px; }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 300px;
+            padding: 1.5rem 2rem;
+            overflow-y: auto;
+            min-height: 100vh;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .top-bar h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .top-bar p {
+            color: var(--text-muted);
+        }
+
+        .top-bar-actions {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.625rem 1.25rem;
+            border-radius: 0.5rem;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            font-family: inherit;
+            color: white;
+        }
+
+        .btn i {
+            font-size: 0.875rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(99,102,241,0.3);
+        }
+
+        .btn-secondary {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.15);
+        }
+
+        .btn-success {
+            background: var(--success);
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: #1e293b;
+        }
+
+        .btn-sm {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.75rem;
+        }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            padding: 1.25rem;
+            border-radius: 1rem;
+            transition: all 0.2s;
+        }
+
+        .stat-card:hover {
+            background: var(--bg-card-hover);
+            transform: translateY(-2px);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.125rem;
+        }
+
+        .stat-icon.pendiente { background: rgba(245,158,11,0.15); color: #fbbf24; }
+        .stat-icon.delegado { background: rgba(59,130,246,0.15); color: #60a5fa; }
+        .stat-icon.tratamiento { background: rgba(99,102,241,0.15); color: #a5b4fc; }
+        .stat-icon.onhold { background: rgba(236,72,153,0.15); color: #f9a8d4; }
+        .stat-icon.cerrada { background: rgba(16,185,129,0.15); color: #6ee7b7; }
+        .stat-icon.total { background: rgba(128,128,128,0.15); color: var(--text-primary); }
+        .stat-icon.informativa { background: rgba(59,130,246,0.15); color: #60a5fa; }
+        .stat-icon.accion { background: rgba(245,158,11,0.15); color: #fbbf24; }
+
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.8125rem;
+            font-weight: 500;
+            margin-top: 0.25rem;
+        }
+
+        /* KPI Charts */
+        .kpi-section {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .kpi-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            padding: 1.5rem;
+        }
+
+        .kpi-title {
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .mini-chart {
+            display: flex;
+            align-items: flex-end;
+            gap: 0.75rem;
+            height: 160px;
+            padding: 0.5rem;
+        }
+
+        .bar {
+            flex: 1;
+            border-radius: 0.375rem 0.375rem 0 0;
+            transition: all 0.3s;
+            position: relative;
+            min-width: 40px;
+            cursor: pointer;
+        }
+
+        .bar:hover {
+            opacity: 0.8;
+            transform: scaleY(1.05);
+        }
+
+        .bar-label {
+            position: absolute;
+            bottom: -22px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.625rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .bar-value {
+            position: absolute;
+            top: -22px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .progress-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.875rem;
+        }
+
+        .progress-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.375rem;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.875rem;
+        }
+
+        .progress-name {
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .progress-count {
+            color: var(--text-muted);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(128,128,128,0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+            background: var(--primary);
+        }
+
+        /* Filters */
+        .filters-bar {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 1rem 1.25rem;
+            border-radius: 1rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.625rem 1rem 0.625rem 2.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+            font-family: inherit;
+            background: var(--bg-input);
+            color: var(--text-primary);
+        }
+
+        .search-box input::placeholder {
+            color: var(--text-placeholder);
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 0.875rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .filter-select {
+            padding: 0.625rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            font-family: inherit;
+            background: var(--bg-input);
+            cursor: pointer;
+            min-width: 160px;
+            color: var(--text-primary);
+        }
+
+        .filter-select option {
+            background: var(--bg-card);
+            color: var(--text-primary);
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .date-filter-group {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .date-filter-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border-color);
+            background: var(--bg-input);
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .date-filter-btn:hover, .date-filter-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Cards */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 1rem;
+        }
+
+        .request-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            padding: 1.25rem;
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .request-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--primary);
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .request-card:hover::before {
+            opacity: 1;
+        }
+
+        .request-card:hover {
+            background: var(--bg-card-hover);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-card);
+        }
+
+        .request-card.selected {
+            border-color: var(--primary);
+            background: rgba(99,102,241,0.1);
+        }
+
+        .request-card.selected::before {
+            opacity: 1;
+        }
+
+        .request-card.used-in-flyer {
+            opacity: 0.6;
+            border-color: var(--success);
+        }
+
+        .request-card.used-in-flyer::after {
+            content: '✓ EN FLYER';
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background: rgba(16,185,129,0.2);
+            color: #6ee7b7;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.625rem;
+            font-weight: 700;
+        }
+
+        .card-select {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 0.75rem;
+            padding-right: 2rem;
+        }
+
+        .card-id {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--primary);
+            font-family: monospace;
+            background: rgba(99,102,241,0.1);
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+        }
+
+        .card-type {
+            padding: 0.25rem 0.625rem;
+            border-radius: 0.25rem;
+            font-size: 0.625rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .type-informativa { background: rgba(59,130,246,0.15); color: #60a5fa; }
+        .type-accion { background: rgba(245,158,11,0.15); color: #fbbf24; }
+
+        .card-title {
+            font-weight: 600;
+            font-size: 1rem;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            line-height: 1.4;
+            padding-right: 2rem;
+        }
+
+        .card-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .meta-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            padding: 0.25rem 0.625rem;
+            border-radius: 0.375rem;
+            font-size: 0.6875rem;
+            font-weight: 600;
+        }
+
+        .meta-tag.sector { background: rgba(99,102,241,0.1); color: #a5b4fc; }
+        .meta-tag.ug { background: rgba(16,185,129,0.1); color: #6ee7b7; }
+        .meta-tag.priority-alta { background: rgba(239,68,68,0.1); color: #fca5a5; }
+        .meta-tag.priority-media { background: rgba(245,158,11,0.1); color: #fcd34d; }
+        .meta-tag.priority-baja { background: rgba(16,185,129,0.1); color: #6ee7b7; }
+
+        .card-description {
+            font-size: 0.8125rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-bottom: 0.75rem;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 0.75rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .card-date {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 0.375rem;
+        }
+
+        .card-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 0.375rem;
+            border: none;
+            background: var(--bg-input);
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            font-size: 0.75rem;
+        }
+
+        .card-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Kanban Board */
+        .kanban-container {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 1rem;
+            overflow-x: auto;
+            padding-bottom: 1rem;
+        }
+
+        .kanban-column {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            padding: 1rem;
+            min-width: 280px;
+            min-height: 500px;
+        }
+
+        .kanban-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding: 0.75rem;
+            background: var(--bg-input);
+            border-radius: 0.5rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .kanban-header .count {
+            background: rgba(128,128,128,0.15);
+            color: var(--text-primary);
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+        }
+
+        .kanban-card {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            cursor: grab;
+            transition: all 0.2s;
+        }
+
+        .kanban-card:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--primary);
+        }
+
+        .kanban-card.dragging {
+            opacity: 0.5;
+            cursor: grabbing;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+            padding: 1rem;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            border-radius: 1rem;
+            width: 100%;
+            max-width: 650px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.4);
+            transform: scale(0.95);
+            transition: transform 0.3s;
+            border: 1px solid var(--border-color);
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-input);
+        }
+
+        .modal-header h2 {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 0.5rem;
+            border: none;
+            background: var(--bg-input);
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .modal-close:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .modal-footer {
+            padding: 1.25rem 1.5rem;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+            background: var(--bg-input);
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-label);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.625rem 0.875rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            font-family: inherit;
+            transition: all 0.2s;
+            background: var(--bg-input);
+            color: var(--text-primary);
+        }
+
+        .form-group input::placeholder,
+        .form-group textarea::placeholder {
+            color: var(--text-placeholder);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
+        }
+
+        .form-group select option {
+            background: var(--bg-card);
+            color: var(--text-primary);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .form-hint {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        /* Toast */
+        .toast-container {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .toast {
+            background: var(--bg-card);
+            padding: 1rem 1.25rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.4);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            animation: slideIn 0.3s ease;
+            border-left: 4px solid var(--success);
+            min-width: 300px;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .toast.error { border-left-color: var(--danger); }
+        .toast.warning { border-left-color: var(--warning); }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes fadeOut {
+            to { opacity: 0; transform: translateX(100%); }
+        }
+
+        /* Flyer Print Styles */
+        .flyer-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            z-index: 3000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .flyer-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .flyer-container {
+            background: #ffffff;
+            width: 100%;
+            max-width: 840px;
+            border-radius: 2px;
+            box-shadow: 0 30px 60px -15px rgba(0,0,0,0.55);
+            overflow: hidden;
+            margin: 0 auto;
+        }
+
+        .flyer-header {
+            background: linear-gradient(135deg, #0b1120 0%, #1e293b 100%);
+            color: white;
+            padding: 2.75rem 3rem 2rem;
+            text-align: center;
+            border-bottom: 3px solid var(--executive-gold);
+        }
+
+        .flyer-eyebrow {
+            font-size: 0.6875rem;
+            letter-spacing: 0.32em;
+            text-transform: uppercase;
+            color: var(--executive-gold);
+            font-weight: 600;
+            margin-bottom: 1.25rem;
+        }
+
+        .flyer-header h1 {
+            font-family: Georgia, 'Times New Roman', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.01em;
+        }
+
+        .flyer-header .subtitle {
+            font-size: 0.75rem;
+            opacity: 0.6;
+            text-transform: uppercase;
+            letter-spacing: 0.22em;
+        }
+
+        .flyer-body {
+            padding: 2.5rem 3rem;
+            background: white;
+        }
+
+        .flyer-ug-section {
+            margin-bottom: 2.25rem;
+        }
+
+        .flyer-ug-title {
+            font-family: Georgia, 'Times New Roman', serif;
+            font-size: 1.0625rem;
+            font-weight: 700;
+            color: #0f172a;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding-bottom: 0.625rem;
+            border-bottom: 2px solid var(--executive-gold);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.625rem;
+        }
+
+        .flyer-item {
+            padding: 1.125rem 0;
+            border-bottom: 1px solid #eef1f5;
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            gap: 1.25rem;
+            align-items: start;
+        }
+
+        .flyer-item:last-child { border-bottom: none; }
+
+        .flyer-item-number {
+            width: 30px;
+            height: 30px;
+            background: #0f172a;
+            color: var(--executive-gold);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.8125rem;
+            flex-shrink: 0;
+        }
+
+        .flyer-item-content {
+            flex: 1;
+        }
+
+        .flyer-item-title {
+            font-weight: 600;
+            font-size: 0.975rem;
+            color: #0f172a;
+            margin-bottom: 0.375rem;
+            line-height: 1.35;
+        }
+
+        .flyer-item-action {
+            font-size: 0.8125rem;
+            color: #334155;
+            line-height: 1.5;
+            margin-bottom: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            background: #f8fafc;
+            border-left: 3px solid var(--executive-gold);
+            border-radius: 0 4px 4px 0;
+        }
+
+        .flyer-action-label {
+            font-weight: 700;
+            color: #0f172a;
+            text-transform: uppercase;
+            font-size: 0.6875rem;
+            letter-spacing: 0.04em;
+            display: block;
+            margin-bottom: 0.125rem;
+        }
+
+        .flyer-item-meta {
+            font-size: 0.75rem;
+            color: #64748b;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem 1.25rem;
+        }
+
+        .flyer-item-status {
+            padding: 0.3rem 0.7rem;
+            border-radius: 9999px;
+            font-size: 0.625rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            flex-shrink: 0;
+        }
+
+        .flyer-footer {
+            background: #0f172a;
+            padding: 1.25rem 3rem;
+            text-align: center;
+            font-size: 0.6875rem;
+            color: rgba(255,255,255,0.6);
+            letter-spacing: 0.05em;
+        }
+
+        .flyer-actions {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: center;
+            padding: 1rem;
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        @media print {
+            body * { visibility: hidden; }
+            .flyer-overlay, .flyer-overlay * { visibility: visible; }
+            .flyer-overlay {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                padding: 0;
+                background: white;
+            }
+            .flyer-container {
+                box-shadow: none;
+                max-width: 100%;
+            }
+            .flyer-actions { display: none; }
+            .flyer-close { display: none; }
+        }
+
+        /* Flyer History */
+        .flyer-history-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            padding: 1.25rem;
+            margin-bottom: 0.75rem;
+            transition: all 0.2s;
+        }
+
+        .flyer-history-card:hover {
+            background: var(--bg-card-hover);
+        }
+
+        .flyer-history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .flyer-history-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+
+        .flyer-history-date {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .flyer-history-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+        }
+
+        .flyer-history-items {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .flyer-history-item {
+            padding: 0.5rem 0.75rem;
+            background: var(--bg-input);
+            border-radius: 0.5rem;
+            font-size: 0.8125rem;
+            color: var(--text-secondary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .flyer-history-item .ug-tag {
+            font-size: 0.625rem;
+            padding: 0.125rem 0.375rem;
+            background: rgba(99,102,241,0.15);
+            color: #a5b4fc;
+            border-radius: 0.25rem;
+        }
+
+        /* User Management */
+        .user-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            padding: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: all 0.2s;
+            margin-bottom: 0.75rem;
+        }
+
+        .user-card:hover {
+            background: var(--bg-card-hover);
+        }
+
+        .user-card-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.125rem;
+            flex-shrink: 0;
+        }
+
+        .user-card-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .user-card-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.9375rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .user-card-meta {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .user-card-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+
+        .empty-state h3 {
+            color: var(--text-primary);
+            font-size: 1.125rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Section tabs */
+        .section-tabs {
+            display: flex;
+            gap: 0.25rem;
+            margin-bottom: 1.5rem;
+            background: var(--bg-card);
+            padding: 0.375rem;
+            border-radius: 0.75rem;
+            width: fit-content;
+            border: 1px solid var(--border-color);
+        }
+
+        .section-tab {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-muted);
+            border: none;
+            background: transparent;
+            font-family: inherit;
+        }
+
+        .section-tab:hover {
+            color: var(--text-secondary);
+        }
+
+        .section-tab.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Delegation preview */
+        .delegation-preview {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 1.25rem;
+            margin-top: 1rem;
+        }
+
+        .delegation-preview h4 {
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .delegation-preview textarea {
+            width: 100%;
+            min-height: 200px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            color: var(--text-secondary);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.8125rem;
+            line-height: 1.6;
+            resize: vertical;
+        }
+
+        .delegation-preview textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* Vista previa del correo: bloque que fluye (un solo scroll, el del modal) */
+        .email-preview-box {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            color: var(--text-secondary);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.8125rem;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-break: break-word;
+            margin: 0;
+        }
+
+        /* Correo editable por el gerente */
+        .email-edit-box {
+            width: 100%;
+            min-height: 240px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            color: var(--text-secondary);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.8125rem;
+            line-height: 1.6;
+            resize: vertical;
+        }
+        .email-edit-box:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* Toggle switch */
+        .switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .switch-slider {
+            position: absolute; cursor: pointer; inset: 0;
+            background: var(--border-color); border-radius: 9999px; transition: background 0.2s;
+        }
+        .switch-slider::before {
+            content: ""; position: absolute; height: 18px; width: 18px; left: 3px; top: 3px;
+            background: #fff; border-radius: 50%; transition: transform 0.2s;
+        }
+        .switch input:checked + .switch-slider { background: var(--primary); }
+        .switch input:checked + .switch-slider::before { transform: translateX(20px); }
+
+        /* Password strength */
+        .password-strength {
+            height: 4px;
+            border-radius: 2px;
+            margin-top: 0.5rem;
+            background: rgba(128,128,128,0.1);
+            overflow: hidden;
+        }
+
+        .password-strength-bar {
+            height: 100%;
+            border-radius: 2px;
+            transition: all 0.3s;
+            width: 0;
+        }
+
+        .password-strength-bar.weak { width: 33%; background: var(--danger); }
+        .password-strength-bar.medium { width: 66%; background: var(--warning); }
+        .password-strength-bar.strong { width: 100%; background: var(--success); }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-left: 0; }
+            .menu-toggle { display: flex !important; }
+            .kanban-container { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        .menu-toggle {
+            display: none;
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            z-index: 101;
+            width: 40px;
+            height: 40px;
+            border-radius: 0.5rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            cursor: pointer;
+            font-size: 1.25rem;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @media (max-width: 768px) {
+            .card-grid { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+            .form-row { grid-template-columns: 1fr; }
+            .top-bar { flex-direction: column; gap: 1rem; align-items: stretch; }
+            .top-bar-actions { justify-content: stretch; flex-wrap: wrap; }
+            .top-bar-actions .btn { flex: 1; justify-content: center; }
+            .filters-bar { flex-direction: column; align-items: stretch; }
+            .search-box { min-width: 100%; }
+            .login-card { padding: 2rem; }
+            .kpi-section { grid-template-columns: 1fr; }
+            .kanban-container { grid-template-columns: 1fr; }
+        }
+
+        /* Timeline for detail */
+        .timeline {
+            display: flex;
+            justify-content: space-between;
+            margin: 2rem 0;
+            position: relative;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--border-color);
+            z-index: 0;
+        }
+
+        .timeline-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+            cursor: pointer;
+        }
+
+        .step-dot {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            border: 3px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.875rem;
+            transition: all 0.3s;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+        }
+
+        .timeline-step.active .step-dot,
+        .timeline-step.completed .step-dot {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+            box-shadow: 0 0 0 4px rgba(99,102,241,0.2);
+        }
+
+        .timeline-step.completed .step-dot {
+            background: var(--success);
+            border-color: var(--success);
+        }
+
+        .step-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .timeline-step.active .step-label,
+        .timeline-step.completed .step-label {
+            color: var(--text-secondary);
+        }
+    
+        /* ABM Cards */
+        .abm-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            padding: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: all 0.2s;
+            margin-bottom: 0.75rem;
+        }
+        .abm-card:hover {
+            background: var(--bg-card-hover);
+        }
+        .abm-card-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.125rem;
+            flex-shrink: 0;
+        }
+        .abm-card-info {
+            flex: 1;
+            min-width: 0;
+        }
+        .abm-card-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.9375rem;
+            margin-bottom: 0.25rem;
+        }
+        .abm-card-meta {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+        .abm-card-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+    </style>
+</head>
+
+<body>
+    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Cambiar tema">
+        <i class="fas fa-sun" id="themeIcon"></i>
+    </button>
+
+    <!-- Login Screen -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-card">
+            <div class="login-logo">
+                <i class="fas fa-layer-group"></i>
+                <h1>ExecutiveFlow</h1>
+                <p>Gestión Ejecutiva de Solicitudes</p>
+            </div>
+            <div class="login-error" id="loginError">
+                <i class="fas fa-exclamation-circle"></i> Email o contraseña incorrectos
+            </div>
+            <form class="login-form" id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label><i class="fas fa-envelope" style="margin-right: 0.375rem; color: var(--primary);"></i>Email</label>
+                    <input type="email" id="loginUsername" placeholder="correo@empresa.com" required>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-lock" style="margin-right: 0.375rem; color: var(--primary);"></i>Contraseña</label>
+                    <input type="password" id="loginPassword" placeholder="Ingresa tu contraseña" required>
+                </div>
+                <button type="submit" class="login-btn">
+                    <i class="fas fa-sign-in-alt"></i> Ingresar al Sistema
+                </button>
+            </form>
+            <p class="login-hint">
+                Ingresá con el email y la contraseña que registraste en el sistema.a)
+            </p>
+        </div>
+    </div>
+
+    <!-- App Container -->
+    <div class="app-container" id="appContainer">
+        <button class="menu-toggle" onclick="toggleSidebar()">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="fas fa-layer-group"></i>
+                    <span>ExecutiveFlow</span>
+                </div>
+                <div class="user-info" id="userInfo"></div>
+            </div>
+
+            <div class="nav-section" id="navPrincipal">
+                <div class="nav-title">Principal</div>
+                <div class="nav-item active" onclick="showView('dashboard')">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </div>
+                <div class="nav-item" onclick="showView('solicitudes')">
+                    <i class="fas fa-clipboard-list"></i>
+                    <span>Solicitudes</span>
+                    <span class="nav-badge" id="badgeSolicitudes">0</span>
+                </div>
+                <div class="nav-item" onclick="showView('informativas')">
+                    <i class="fas fa-info-circle"></i>
+                    <span>Informativas</span>
+                    <span class="nav-badge" id="badgeInformativas">0</span>
+                </div>
+                <div class="nav-item" onclick="showView('nueva')">
+                    <i class="fas fa-plus-circle"></i>
+                    <span>Nueva Solicitud</span>
+                </div>
+                <div class="nav-item" onclick="showView('kanban')">
+                    <i class="fas fa-columns"></i>
+                    <span>Kanban</span>
+                </div>
+            </div>
+
+            <div class="nav-section" id="navGerente" style="display:none">
+                <div class="nav-title">Gerencia</div>
+                <div class="nav-item" onclick="showView('flyer')">
+                    <i class="fas fa-file-alt"></i>
+                    <span>Generar Flyer</span>
+                </div>
+                <div class="nav-item" onclick="showView('flyerHistory')">
+                    <i class="fas fa-history"></i>
+                    <span>Flyers Emitidos</span>
+                </div>
+                <div class="nav-item" onclick="showView('usuarios')">
+                    <i class="fas fa-users-cog"></i>
+                    <span>ABM Usuarios</span>
+                </div>
+                <div class="nav-item" onclick="showView('abmUg')">
+                    <i class="fas fa-sitemap"></i>
+                    <span>ABM UGs</span>
+                </div>
+                <div class="nav-item" onclick="showView('abmSector')">
+                    <i class="fas fa-building"></i>
+                    <span>ABM Sectores</span>
+                </div>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-title">Configuración</div>
+                <div class="nav-item" onclick="showView('perfil')">
+                    <i class="fas fa-user-cog"></i>
+                    <span>Mi Perfil</span>
+                </div>
+                <div class="nav-item" onclick="handleLogout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Cerrar Sesión</span>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content" id="mainContent"></main>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modal">
+        <div class="modal" id="modalContent"></div>
+    </div>
+
+    <!-- Flyer Overlay -->
+    <div class="flyer-overlay" id="flyerOverlay">
+        <div class="flyer-container" id="flyerContent"></div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        // ==================== SUPABASE CONFIG ====================
+        const SUPABASE_URL = "https://txlnrmnfdsxtvkhrrqli.supabase.co";
+        const SUPABASE_KEY = "sb_publishable_VT-aZicNf3vXBxNjL6m1Pw_qvOdwsFv";
+        const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        // ==================== DATA MODELS ====================
+        let UGs = [
+            { id: 'GSJ', name: 'GSJ' },
+            { id: 'NQN', name: 'NQN' },
+            { id: 'REF', name: 'REF' },
+            { id: 'ACA', name: 'ACA' }
+        ];
+
+        let sectors = [
+            { id: 'almacenes', name: 'Almacenes' },
+            { id: 'logistica', name: 'Logistica' }
+        ];
+
+        const actionStatuses = [
+            { id: 'pendiente', name: 'Pendiente', color: 'status-pendiente', icon: 'fa-clock', desc: 'Esperando asignación' },
+            { id: 'delegado', name: 'Delegado', color: 'status-delegado', icon: 'fa-user-check', desc: 'Asignado a responsable' },
+            { id: 'tratamiento', name: 'En Tratamiento', color: 'status-tratamiento', icon: 'fa-spinner', desc: 'Trabajando en resolución' },
+            { id: 'onhold', name: 'On Hold', color: 'status-onhold', icon: 'fa-pause-circle', desc: 'Esperando información externa' },
+            { id: 'cerrada', name: 'Cerrada', color: 'status-cerrada', icon: 'fa-check-circle', desc: 'Resolución finalizada' }
+        ];
+
+        const priorities = [
+            { id: 'alta', name: 'Alta', class: 'priority-alta' },
+            { id: 'media', name: 'Media', class: 'priority-media' },
+            { id: 'baja', name: 'Baja', class: 'priority-baja' }
+        ];
+
+        const requestTypes = [
+            { id: 'informativa', name: 'Informativa', desc: 'Solo para conocimiento, no requiere acción' },
+            { id: 'accion', name: 'Con Acción', desc: 'Requiere seguimiento y resolución' }
+        ];
+
+        // ==================== STATE ====================
+        let currentUser = null;
+        let users = [];
+        let requests = [];
+        let flyers = [];
+        let currentView = 'dashboard';
+        let currentTheme = 'dark';
+        let filters = { search: '', sector: 'all', ug: 'all', status: 'all', type: 'all', priority: 'all', dateRange: 'all' };
+        let selectedRequests = new Set();
+        let readIds = new Set(); // IDs de solicitudes que el usuario actual ya leyó
+
+        // ==================== THEME ====================
+        function initTheme() {
+            const saved = localStorage.getItem('execflow_theme');
+            currentTheme = saved || 'dark';
+            document.documentElement.setAttribute('data-theme', currentTheme);
+            updateThemeIcon();
+        }
+
+        function toggleTheme() {
+            currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', currentTheme);
+            localStorage.setItem('execflow_theme', currentTheme);
+            updateThemeIcon();
+        }
+
+        function updateThemeIcon() {
+            const icon = document.getElementById('themeIcon');
+            if (icon) {
+                icon.className = currentTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+            }
+        }
+
+        // ==================== INITIALIZATION ====================
+        async function init() {
+            initTheme();
+            const { data: { session } } = await db.auth.getSession();
+            if (session) {
+                const ok = await loadCurrentUser(session.user);
+                if (ok) { await loadData(); showApp(); return; }
+            }
+            showLogin();
+        }
+
+        // Carga el perfil (ef_profiles) del usuario autenticado
+        async function loadCurrentUser(authUser) {
+            const { data, error } = await db.from('ef_profiles').select('*').eq('id', authUser.id);
+            if (error) {
+                showToast('No pudimos cargar tu perfil. Verificá tu conexión e intentá de nuevo.', 'error');
+                await db.auth.signOut();
+                return false;
+            }
+            if (!data || data.length === 0) {
+                showToast('Tu cuenta todavía no tiene un perfil asignado. Contactá al administrador.', 'error');
+                await db.auth.signOut();
+                return false;
+            }
+            currentUser = dbToUser(data[0]);
+            return true;
+        }
+
+        function createDefaultUsers() {
+            users = [
+                { id: 'u1', username: 'gerente', password: 'admin123', name: 'Gerente General', email: 'gerente@empresa.com', role: 'gerente', sector: 'almacenes', ug: 'GSJ', mustChangePassword: false },
+                { id: 'u2', username: 'sbordeira', password: 'pass123', name: 'Sebastian Bordeira', email: 'sebastian.bordeira@empresa.com', role: 'colaborador', sector: 'logistica', ug: 'NQN', mustChangePassword: false },
+                { id: 'u3', username: 'bwerner', password: 'pass123', name: 'Basilio Martin Werner', email: 'basilio.werner@empresa.com', role: 'colaborador', sector: 'almacenes', ug: 'GSJ', mustChangePassword: false },
+                { id: 'u4', username: 'crozas', password: 'pass123', name: 'Carlos Rozas', email: 'carlos.rozas@empresa.com', role: 'colaborador', sector: 'logistica', ug: 'ACA', mustChangePassword: false },
+                { id: 'u5', username: 'sballatore', password: 'pass123', name: 'Sergio Ballatore', email: 'sergio.ballatore@empresa.com', role: 'colaborador', sector: 'almacenes', ug: 'REF', mustChangePassword: false }
+            ];
+            saveData();
+        }
+
+        function createSampleRequests() {
+            requests = [
+                { id: 'SOL-001', title: 'Reporte mensual de stock GSJ', description: 'Resumen ejecutivo de inventario del almacén GSJ para presentación en junta directiva', type: 'informativa', priority: 'alta', sector: 'almacenes', ug: 'GSJ', requesterId: 'u3', requesterName: 'Basilio Martin Werner', createdAt: '2026-06-15', comments: [], usedInFlyer: true },
+                { id: 'SOL-002', title: 'Implementar control de acceso biométrico', description: 'Necesitamos actualizar el sistema de acceso a las oficinas centrales por seguridad', action: 'Cotizar e instalar lectores biométricos en los 3 accesos principales antes de fin de mes.', type: 'accion', status: 'tratamiento', priority: 'alta', sector: 'logistica', ug: 'NQN', requesterId: 'u2', requesterName: 'Sebastian Bordeira', createdAt: '2026-06-18', assignedTo: 'u4', comments: [], history: [{date: '2026-06-18', action: 'Creada', user: 'Sebastian Bordeira'}, {date: '2026-06-19', action: 'Delegada a Carlos Rozas', user: 'Gerente General'}], usedInFlyer: false },
+                { id: 'SOL-003', title: 'Política de home office 2026', description: 'Nueva normativa para trabajo remoto, requiere aprobación antes de publicación', action: 'Redactar el borrador de la política y presentarlo a RRHH para su revisión legal.', type: 'accion', status: 'delegado', priority: 'media', sector: 'almacenes', ug: 'REF', requesterId: 'u5', requesterName: 'Sergio Ballatore', createdAt: '2026-06-20', assignedTo: 'u3', comments: [], history: [{date: '2026-06-20', action: 'Creada', user: 'Sergio Ballatore'}, {date: '2026-06-21', action: 'Delegada a Basilio Martin Werner', user: 'Gerente General'}], usedInFlyer: false },
+                { id: 'SOL-004', title: 'Alerta: Variación tipo de cambio', description: 'El dólar subió 5% esta semana, impacto estimado en importaciones del 12%', type: 'informativa', priority: 'alta', sector: 'logistica', ug: 'ACA', requesterId: 'u4', requesterName: 'Carlos Rozas', createdAt: '2026-06-22', comments: [], usedInFlyer: false },
+                { id: 'SOL-005', title: 'Capacitación equipo nuevo CRM', description: '20 colaboradores necesitan training del nuevo sistema Salesforce', action: 'Coordinar 2 jornadas de capacitación con el proveedor y confirmar asistentes.', type: 'accion', status: 'onhold', priority: 'media', sector: 'almacenes', ug: 'GSJ', requesterId: 'u3', requesterName: 'Basilio Martin Werner', createdAt: '2026-06-10', assignedTo: 'u2', comments: [], history: [{date: '2026-06-10', action: 'Creada', user: 'Basilio Martin Werner'}, {date: '2026-06-12', action: 'Delegada a Sebastian Bordeira', user: 'Gerente General'}], usedInFlyer: false },
+                { id: 'SOL-006', title: 'Renovación contrato proveedor cloud', description: 'El contrato con AWS vence en 30 días, necesitamos negociar nuevos términos', action: 'Solicitar 3 propuestas comparativas y negociar una reducción de al menos 10%.', type: 'accion', status: 'pendiente', priority: 'alta', sector: 'logistica', ug: 'NQN', requesterId: 'u2', requesterName: 'Sebastian Bordeira', createdAt: '2026-07-01', assignedTo: null, comments: [], history: [{date: '2026-07-01', action: 'Creada', user: 'Sebastian Bordeira'}], usedInFlyer: false },
+                { id: 'SOL-007', title: 'Resultados encuesta clima laboral', description: 'Resumen de la encuesta anual, satisfacción general subió al 78%', type: 'informativa', priority: 'baja', sector: 'almacenes', ug: 'REF', requesterId: 'u5', requesterName: 'Sergio Ballatore', createdAt: '2026-06-05', comments: [], usedInFlyer: true },
+                { id: 'SOL-008', title: 'Nueva normativa GDPR local', description: 'El gobierno publicó decreto similar al GDPR europeo, debemos adaptar políticas', action: 'Auditar el tratamiento de datos actual y elaborar un plan de adecuación en 60 días.', type: 'accion', status: 'tratamiento', priority: 'alta', sector: 'logistica', ug: 'ACA', requesterId: 'u4', requesterName: 'Carlos Rozas', createdAt: '2026-06-17', assignedTo: 'u4', comments: [], history: [{date: '2026-06-17', action: 'Creada', user: 'Carlos Rozas'}], usedInFlyer: false }
+            ];
+            saveData();
+        }
+
+        function createSampleFlyers() {
+            flyers = [
+                { id: 'FLY-001', date: '2024-01-20', title: 'Resumen Ejecutivo - Semana 3', requests: ['SOL-001', 'SOL-007'] },
+                { id: 'FLY-002', date: '2024-01-15', title: 'Resumen Ejecutivo - Semana 2', requests: ['SOL-001'] }
+            ];
+            saveData();
+        }
+
+        // ==================== STORAGE ====================
+        // La persistencia ahora es en Supabase (ver persistRequest / persistFlyer, etc.).
+        function saveData() {}
+
+        // ==================== MAPPERS (camelCase <-> snake_case) ====================
+        function dbToUser(r) { return { id: r.id, name: r.name, email: r.email, role: r.role, sector: r.sector, ug: r.ug }; }
+        function dbToReq(r) { return { id: r.id, title: r.title, description: r.description, action: r.action, type: r.type, status: r.status, priority: r.priority, sector: r.sector, ug: r.ug, requesterId: r.requester_id, requesterName: r.requester_name, assignedTo: r.assigned_to, usedInFlyer: !!r.used_in_flyer, history: r.history || [], comments: r.comments || [], createdAt: (r.created_at || '').slice(0, 10) }; }
+        function reqToDb(r) { return { id: r.id, title: r.title, description: r.description, action: r.action ?? null, type: r.type, status: r.status ?? null, priority: r.priority ?? null, sector: r.sector ?? null, ug: r.ug ?? null, requester_id: r.requesterId ?? null, requester_name: r.requesterName ?? null, assigned_to: r.assignedTo ?? null, used_in_flyer: !!r.usedInFlyer, history: r.history || [], comments: r.comments || [], created_at: r.createdAt || new Date().toISOString() }; }
+        function dbToFlyer(r) { const d = (r.created_at || '').slice(0, 10); return { id: r.id, date: d, title: 'Resumen Ejecutivo - ' + d, requests: r.request_ids || [] }; }
+        function flyerToDb(f) { return { id: f.id, request_ids: f.requests || [], created_by: currentUser ? currentUser.id : null, created_at: f.date ? new Date(f.date).toISOString() : new Date().toISOString() }; }
+
+        // ==================== PERSISTENCIA (por entidad, respeta RLS) ====================
+        async function persistRequest(req) { const { error } = await db.from('ef_requests').upsert(reqToDb(req)); if (error) showToast('Error al guardar: ' + error.message, 'error'); }
+        async function persistRequests(list) { if (!list.length) return; const { error } = await db.from('ef_requests').upsert(list.map(reqToDb)); if (error) showToast('Error al guardar: ' + error.message, 'error'); }
+        async function removeRequestDb(id) { const { error } = await db.from('ef_requests').delete().eq('id', id); if (error) showToast('Error al eliminar: ' + error.message, 'error'); }
+        async function persistFlyer(f) { const { error } = await db.from('ef_flyers').upsert(flyerToDb(f)); if (error) showToast('Error al guardar flyer: ' + error.message, 'error'); }
+        async function removeFlyerDb(id) { const { error } = await db.from('ef_flyers').delete().eq('id', id); if (error) showToast('Error: ' + error.message, 'error'); }
+
+        async function loadData() {
+            const [rq, fl, ug, sc, pf] = await Promise.all([
+                db.from('ef_requests').select('*'),
+                db.from('ef_flyers').select('*'),
+                db.from('ef_ugs').select('*').order('name'),
+                db.from('ef_sectors').select('*').order('name'),
+                db.from('ef_profiles').select('*')
+            ]);
+            if (rq.error) showToast('Error al cargar solicitudes: ' + rq.error.message, 'error');
+            requests = (rq.data || []).map(dbToReq);
+            flyers = (fl.data || []).map(dbToFlyer);
+            UGs = ug.data || [];
+            sectors = sc.data || [];
+            users = (pf.data || []).map(dbToUser);
+        }
+
+        function checkSession() {
+            const session = localStorage.getItem('execflow_session');
+            if (session) {
+                const s = JSON.parse(session);
+                const user = users.find(u => u.id === s.userId);
+                if (user && (Date.now() - s.timestamp) < 86400000) {
+                    currentUser = user;
+                    showApp();
+                    return;
+                }
+            }
+            showLogin();
+        }
+
+        // ==================== AUTH ====================
+        async function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const errBox = document.getElementById('loginError');
+            const { data, error } = await db.auth.signInWithPassword({ email, password });
+            if (error || !data.user) {
+                errBox.classList.add('show');
+                setTimeout(() => errBox.classList.remove('show'), 3000);
+                return;
+            }
+            const ok = await loadCurrentUser(data.user);
+            if (!ok) return;
+            await loadData();
+            showApp();
+            showToast('Bienvenido, ' + currentUser.name, 'success');
+        }
+
+        function showChangePasswordFirst(user) {
+            const modal = document.getElementById('modal');
+            const content = document.getElementById('modalContent');
+            content.innerHTML = `<div class="modal-header"><h2><i class="fas fa-key" style="color: var(--primary); margin-right: 0.5rem;"></i>Cambio de Contraseña Obligatorio</h2></div>
+                <div class="modal-body"><p style="color: var(--text-muted); margin-bottom: 1rem;">Debes cambiar tu contraseña antes de continuar.</p><form id="firstPasswordForm" onsubmit="saveFirstPassword(event, '${user.id}')"><div class="form-group"><label>Nueva Contraseña</label><input type="password" name="new" required minlength="6"></div><div class="form-group"><label>Confirmar Contraseña</label><input type="password" name="confirm" required></div></form></div>
+                <div class="modal-footer"><button class="btn btn-primary" onclick="document.getElementById('firstPasswordForm').dispatchEvent(new Event('submit'))"><i class="fas fa-save"></i>Guardar y Continuar</button></div>`;
+            modal.classList.add('active');
+        }
+
+        function saveFirstPassword(event, userId) {
+            event.preventDefault();
+            const form = event.target;
+            const formData = new FormData(form);
+            const newPass = formData.get('new');
+            const confirm = formData.get('confirm');
+            if (newPass !== confirm) {
+                showToast('Las contraseñas no coinciden', 'error');
+                return;
+            }
+            const user = users.find(u => u.id === userId);
+            if (user) {
+                user.password = newPass;
+                user.mustChangePassword = false;
+                currentUser = user;
+                saveData();
+                closeModal();
+                showApp();
+                showToast('Contraseña actualizada. Bienvenido!', 'success');
+            }
+        }
+
+        async function handleLogout() {
+            await db.auth.signOut();
+            currentUser = null;
+            selectedRequests.clear();
+            showLogin();
+            showToast('Sesión cerrada', 'success');
+        }
+
+        function showLogin() {
+            document.getElementById('loginScreen').style.display = 'flex';
+            document.getElementById('appContainer').classList.remove('active');
+        }
+
+        function showApp() {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('appContainer').classList.add('active');
+            document.getElementById('userInfo').innerHTML = `
+                <div class="user-avatar">${currentUser.name.charAt(0)}</div>
+                <div class="user-details">
+                    <div class="user-name">${currentUser.name}</div>
+                    <div class="user-role">${currentUser.role === 'gerente' ? 'Gerente' : 'Colaborador'}</div>
+                </div>
+            `;
+            document.getElementById('navGerente').style.display = currentUser.role === 'gerente' ? 'block' : 'none';
+            loadReadState().then(() => updateBadge());
+            showView('dashboard');
+        }
+
+        // ==================== READ / UNREAD (Notificaciones) ====================
+        // Qué solicitudes puede ver el usuario actual (gerente ve todo; colaborador solo las propias)
+        function canSeeRequest(req) {
+            if (!currentUser) return false;
+            if (currentUser.role === 'colaborador') return req.requesterId === currentUser.id;
+            return true;
+        }
+
+        function readStorageKey() {
+            return 'execflow_read_' + (currentUser ? currentUser.id : 'anon');
+        }
+
+        async function loadReadState() {
+            readIds = new Set();
+            if (!currentUser) return;
+            const { data } = await db.from('ef_read_states').select('request_id').eq('user_id', currentUser.id);
+            (data || []).forEach(r => readIds.add(r.request_id));
+        }
+
+        function saveReadState() {
+            if (!currentUser) return;
+            localStorage.setItem(readStorageKey(), JSON.stringify([...readIds]));
+        }
+
+        function isUnread(req) {
+            return canSeeRequest(req) && !readIds.has(req.id);
+        }
+
+        // Marca una solicitud como leída -> la notificación desaparece (persiste en ef_read_states)
+        async function markAsRead(id) {
+            if (readIds.has(id)) return;
+            readIds.add(id);
+            updateBadge();
+            await db.from('ef_read_states').upsert({ user_id: currentUser.id, request_id: id });
+        }
+
+        // Marca como leídas todas las solicitudes visibles del tipo indicado ('accion' | 'informativa' | 'all')
+        async function markAllAsRead(type) {
+            const toMark = requests.filter(r => canSeeRequest(r) && (type === 'all' || r.type === type) && !readIds.has(r.id));
+            toMark.forEach(r => readIds.add(r.id));
+            updateBadge();
+            showView(currentView);
+            if (toMark.length) await db.from('ef_read_states').upsert(toMark.map(r => ({ user_id: currentUser.id, request_id: r.id })));
+            showToast('Solicitudes marcadas como leídas', 'success');
+        }
+
+        function updateBadge() {
+            const unreadAction = requests.filter(r => r.type === 'accion' && isUnread(r)).length;
+            const badge = document.getElementById('badgeSolicitudes');
+            if (badge) {
+                badge.textContent = unreadAction;
+                badge.style.display = unreadAction > 0 ? 'block' : 'none';
+            }
+            const unreadInfo = requests.filter(r => r.type === 'informativa' && isUnread(r)).length;
+            const badgeInfo = document.getElementById('badgeInformativas');
+            if (badgeInfo) {
+                badgeInfo.textContent = unreadInfo;
+                badgeInfo.style.display = unreadInfo > 0 ? 'block' : 'none';
+            }
+        }
+
+        // ==================== VIEW MANAGEMENT ====================
+        function showView(view) {
+            // RESTRICCIÓN: Solo gerente puede ver sección de Gerencia
+            const gerenciaViews = ['flyer', 'flyerHistory', 'usuarios', 'abmUg', 'abmSector'];
+            if (currentUser && currentUser.role !== 'gerente' && gerenciaViews.includes(view)) {
+                showToast('No tienes permisos para acceder a esta sección', 'error');
+                showView('dashboard');
+                return;
+            }
+            currentView = view;
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            const clickedItem = event?.target?.closest('.nav-item');
+            if (clickedItem) clickedItem.classList.add('active');
+            else {
+                const navItems = document.querySelectorAll('.nav-item');
+                const viewMap = { 'dashboard': 0, 'solicitudes': 1, 'informativas': 2, 'nueva': 3, 'kanban': 4, 'flyer': 5, 'flyerHistory': 6, 'usuarios': 7, 'abmUg': 8, 'abmSector': 9, 'perfil': 10 };
+                if (viewMap[view] !== undefined) navItems[viewMap[view]]?.classList.add('active');
+            }
+            const content = document.getElementById('mainContent');
+            switch(view) {
+                case 'dashboard': content.innerHTML = renderDashboard(); break;
+                case 'solicitudes': content.innerHTML = renderSolicitudes(); break;
+                case 'informativas': content.innerHTML = renderInformativas(); break;
+                case 'nueva': content.innerHTML = renderNuevaSolicitud(); break;
+                case 'kanban': content.innerHTML = renderKanban(); break;
+                case 'flyer': content.innerHTML = renderFlyerBuilder(); break;
+                case 'flyerHistory': content.innerHTML = renderFlyerHistory(); break;
+                case 'usuarios': content.innerHTML = renderUsuarios(); break;
+                case 'abmUg': content.innerHTML = renderAbmUg(); break;
+                case 'abmSector': content.innerHTML = renderAbmSector(); break;
+                case 'perfil': content.innerHTML = renderPerfil(); break;
+                case 'detalle': break;
+            }
+            if (window.innerWidth <= 1024) document.getElementById('sidebar').classList.remove('open');
+        }
+
+        // ==================== FILTERING ====================
+        function getActionRequests() {
+            let filtered = requests.filter(r => r.type === 'accion');
+            if (currentUser.role === 'colaborador') {
+                filtered = filtered.filter(r => r.requesterId === currentUser.id);
+            }
+            return filtered.filter(req => {
+                const matchesSearch = !filters.search || req.title.toLowerCase().includes(filters.search) || req.description.toLowerCase().includes(filters.search) || req.id.toLowerCase().includes(filters.search);
+                const matchesSector = filters.sector === 'all' || req.sector === filters.sector;
+                const matchesUG = filters.ug === 'all' || req.ug === filters.ug;
+                const matchesStatus = filters.status === 'all' || req.status === filters.status;
+                const matchesPriority = filters.priority === 'all' || req.priority === filters.priority;
+                const matchesDate = matchesDateFilter(req.createdAt, filters.dateRange);
+                return matchesSearch && matchesSector && matchesUG && matchesStatus && matchesPriority && matchesDate;
+            });
+        }
+
+        function getInformativaRequests() {
+            let filtered = requests.filter(r => r.type === 'informativa');
+            if (currentUser.role === 'colaborador') {
+                filtered = filtered.filter(r => r.requesterId === currentUser.id);
+            }
+            return filtered.filter(req => {
+                const matchesSearch = !filters.search || req.title.toLowerCase().includes(filters.search) || req.description.toLowerCase().includes(filters.search) || req.id.toLowerCase().includes(filters.search);
+                const matchesSector = filters.sector === 'all' || req.sector === req.sector;
+                const matchesUG = filters.ug === 'all' || req.ug === req.ug;
+                const matchesPriority = filters.priority === 'all' || req.priority === req.priority;
+                const matchesDate = matchesDateFilter(req.createdAt, filters.dateRange);
+                return matchesSearch && matchesSector && matchesUG && matchesPriority && matchesDate;
+            });
+        }
+
+        function matchesDateFilter(dateStr, range) {
+            if (range === 'all') return true;
+            const date = new Date(dateStr);
+            const now = new Date();
+            if (range === 'week') {
+                const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+                return date >= weekAgo;
+            }
+            if (range === 'month') {
+                return date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear();
+            }
+            return true;
+        }
+
+        function updateFilter(key, value) {
+            filters[key] = value;
+            showView(currentView);
+        }
+
+        // ==================== RENDER: DASHBOARD ====================
+        function renderDashboard() {
+            const actionReqs = getActionRequests();
+            const infoReqs = getInformativaRequests();
+            const stats = calculateActionStats();
+            const recent = [...requests].sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 5);
+
+            return `<div class="top-bar"><div><h1>Dashboard Ejecutivo</h1><p style="margin-top: 0.25rem; font-size: 0.875rem;">Visión general del estado de solicitudes</p></div><div class="top-bar-actions"><button class="btn btn-primary" onclick="showView('nueva')"><i class="fas fa-plus"></i>Nueva Solicitud</button></div></div>
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="stat-header"><div class="stat-icon pendiente"><i class="fas fa-clock"></i></div></div><div class="stat-value">${stats.pendiente}</div><div class="stat-label">Pendientes</div></div>
+                    <div class="stat-card"><div class="stat-header"><div class="stat-icon delegado"><i class="fas fa-user-check"></i></div></div><div class="stat-value">${stats.delegado}</div><div class="stat-label">Delegadas</div></div>
+                    <div class="stat-card"><div class="stat-header"><div class="stat-icon tratamiento"><i class="fas fa-spinner"></i></div></div><div class="stat-value">${stats.tratamiento}</div><div class="stat-label">En Tratamiento</div></div>
+                    <div class="stat-card"><div class="stat-header"><div class="stat-icon onhold"><i class="fas fa-pause-circle"></i></div></div><div class="stat-value">${stats.onhold}</div><div class="stat-label">On Hold</div></div>
+                    <div class="stat-card"><div class="stat-header"><div class="stat-icon cerrada"><i class="fas fa-check-circle"></i></div></div><div class="stat-value">${stats.cerrada}</div><div class="stat-label">Cerradas</div></div>
+                    <div class="stat-card"><div class="stat-header"><div class="stat-icon total"><i class="fas fa-layer-group"></i></div></div><div class="stat-value">${actionReqs.length}</div><div class="stat-label">Con Acción</div></div>
+                </div>
+                <div class="kpi-section">
+                    <div class="kpi-card">
+                        <div class="kpi-title"><i class="fas fa-chart-bar" style="color: var(--primary); margin-right: 0.5rem;"></i>Solicitudes por Sector</div>
+                        <div class="mini-chart">${sectors.map(sector => {
+                            const count = actionReqs.filter(r => r.sector === sector.id).length;
+                            const max = Math.max(...sectors.map(s => actionReqs.filter(r => r.sector === s.id).length)) || 1;
+                            const height = (count / max) * 100;
+                            const colors = { 'almacenes': '#6366f1', 'logistica': '#10b981' };
+                            return `<div class="bar" style="height: ${Math.max(height, 10)}%; background: ${colors[sector.id]};"><div class="bar-value">${count}</div><div class="bar-label">${sector.name.substring(0, 3)}</div></div>`;
+                        }).join('')}</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-title"><i class="fas fa-chart-pie" style="color: var(--primary); margin-right: 0.5rem;"></i>Distribución por Estado</div>
+                        <div class="progress-list">${actionStatuses.map(status => {
+                            const count = actionReqs.filter(r => r.status === status.id).length;
+                            const total = actionReqs.length || 1;
+                            const percentage = Math.round((count / total) * 100);
+                            return `<div class="progress-item"><div class="progress-header"><span class="progress-name">${status.name}</span><span class="progress-count">${count} (${percentage}%)</span></div><div class="progress-bar"><div class="progress-fill" style="width: ${percentage}%; background: ${status.id === 'pendiente' ? '#f59e0b' : status.id === 'delegado' ? '#3b82f6' : status.id === 'tratamiento' ? '#6366f1' : status.id === 'onhold' ? '#ec4899' : '#10b981'};"></div></div></div>`;
+                        }).join('')}</div>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem;">
+                    <div class="kpi-card">
+                        <div class="kpi-title"><i class="fas fa-info-circle" style="color: #60a5fa; margin-right: 0.5rem;"></i>Informativas</div>
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <div style="font-size: 3rem; font-weight: 700; color: #60a5fa;">${infoReqs.length}</div>
+                            <div style="color: var(--text-muted); font-size: 0.875rem;">${infoReqs.filter(r => r.usedInFlyer).length} en flyers<br>${infoReqs.filter(r => !r.usedInFlyer).length} sin flyer</div>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-title"><i class="fas fa-bolt" style="color: #fbbf24; margin-right: 0.5rem;"></i>Con Acción</div>
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <div style="font-size: 3rem; font-weight: 700; color: #fbbf24;">${actionReqs.length}</div>
+                            <div style="color: var(--text-muted); font-size: 0.875rem;">${actionReqs.filter(r => r.status === 'cerrada').length} cerradas<br>${actionReqs.filter(r => r.status !== 'cerrada').length} activas</div>
+                        </div>
+                    </div>
+                </div>
+                <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 1rem; padding: 1.5rem;">
+                    <h3 style="color: var(--text-primary); font-size: 1.125rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;"><i class="fas fa-history" style="color: var(--primary);"></i> Solicitudes Recientes</h3>
+                    <div class="card-grid">${recent.map(req => renderRequestCard(req)).join('')}</div>
+                </div>`;
+        }
+
+        function calculateActionStats() {
+            const actionReqs = getActionRequests();
+            const stats = { pendiente: 0, delegado: 0, tratamiento: 0, onhold: 0, cerrada: 0 };
+            actionReqs.forEach(r => { if (stats[r.status] !== undefined) stats[r.status]++; });
+            return stats;
+        }
+
+        // ==================== RENDER: REQUEST CARD ====================
+        function renderRequestCard(req) {
+            const sector = sectors.find(s => s.id === req.sector);
+            const ug = UGs.find(u => u.id === req.ug);
+            const priority = priorities.find(p => p.id === req.priority);
+            const type = requestTypes.find(t => t.id === req.type);
+            const isSelected = selectedRequests.has(req.id);
+            const isInformativa = req.type === 'informativa';
+            const status = isInformativa ? null : actionStatuses.find(s => s.id === req.status);
+            const canSelect = currentUser.role === 'gerente' && !req.usedInFlyer;
+
+            return `<div class="request-card ${isSelected ? 'selected' : ''} ${req.usedInFlyer ? 'used-in-flyer' : ''} ${isUnread(req) ? 'unread' : ''}" id="card-${req.id}">
+                ${canSelect ? `<input type="checkbox" class="card-select custom-checkbox" ${isSelected ? 'checked' : ''} onchange="toggleSelection('${req.id}')">` : ''}
+                <div class="card-header">
+                    <span class="card-id">${req.id}</span>
+                    <span style="display:flex; gap:0.375rem; align-items:center;">
+                        ${isUnread(req) ? '<span class="new-badge"><i class="fas fa-circle" style="font-size:0.4rem;"></i> Nuevo</span>' : ''}
+                        <span class="card-type ${type.id === 'informativa' ? 'type-informativa' : 'type-accion'}">${type.name}</span>
+                    </span>
+                </div>
+                <div class="card-title">${req.title}</div>
+                <div class="card-meta">
+                    <span class="meta-tag sector"><i class="fas fa-building"></i> ${sector?.name || req.sector}</span>
+                    <span class="meta-tag ug"><i class="fas fa-sitemap"></i> ${ug?.name || req.ug}</span>
+                    <span class="meta-tag ${priority.class}"><i class="fas fa-flag"></i> ${priority.name}</span>
+                </div>
+                <p class="card-description">${req.description.substring(0, 100)}${req.description.length > 100 ? '...' : ''}</p>
+                <div class="card-footer">
+                    ${status ? `<span class="card-status ${status.color}"><i class="fas ${status.icon}"></i> ${status.name}</span>` : '<span class="info-badge"><i class="fas fa-info-circle"></i> Informativa</span>'}
+                    <div class="card-date"><i class="fas fa-calendar"></i> ${req.createdAt}</div>
+                </div>
+                <div class="card-footer" style="margin-top: 0.5rem; padding-top: 0.5rem;">
+                    <div class="card-actions">
+                        <button class="card-btn" onclick="showDetail('${req.id}')" title="Ver detalle"><i class="fas fa-eye"></i></button>
+                        ${currentUser.role === 'gerente' || req.requesterId === currentUser.id ? `<button class="card-btn" onclick="openEditModal('${req.id}')" title="Editar"><i class="fas fa-edit"></i></button>` : ''}
+                        ${currentUser.role === 'gerente' && !isInformativa && req.status !== 'cerrada' ? `<button class="card-btn" onclick="openDelegateModal('${req.id}')" title="Delegar"><i class="fas fa-user-plus"></i></button>` : ''}
+                        ${canDeleteRequest(req) ? `<button class="card-btn" style="color: #ef4444;" onclick="deleteRequest('${req.id}')" title="Eliminar"><i class="fas fa-trash"></i></button>` : ''}
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        // ==================== RENDER: SOLICITUDES (Con Acción) ====================
+        function renderSolicitudes() {
+            const filtered = getActionRequests();
+            return `<div class="top-bar"><div><h1>Solicitudes con Acción</h1><p style="margin-top: 0.25rem; font-size: 0.875rem;">${filtered.length} solicitudes encontradas</p></div><div class="top-bar-actions">${filtered.filter(isUnread).length > 0 ? `<button class="btn btn-secondary" onclick="markAllAsRead('accion')"><i class="fas fa-check-double"></i>Marcar leídas (${filtered.filter(isUnread).length})</button>` : ''}<button class="btn btn-primary" onclick="showView('nueva')"><i class="fas fa-plus"></i>Nueva Solicitud</button>${currentUser.role === 'gerente' && selectedRequests.size > 0 ? `<button class="btn btn-success" onclick="showView('flyer')"><i class="fas fa-file-alt"></i>Flyer (${selectedRequests.size})</button>` : ''}</div></div>
+                <div class="filters-bar">
+                    <div class="search-box"><i class="fas fa-search"></i><input type="text" placeholder="Buscar solicitudes..." value="${filters.search}" oninput="updateFilter('search', this.value.toLowerCase())"></div>
+                    <select class="filter-select" onchange="updateFilter('sector', this.value)"><option value="all">Todos los sectores</option>${sectors.map(s => `<option value="${s.id}" ${filters.sector === s.id ? 'selected' : ''}>${s.name}</option>`).join('')}</select>
+                    <select class="filter-select" onchange="updateFilter('ug', this.value)"><option value="all">Todas las UGs</option>${UGs.map(u => `<option value="${u.id}" ${filters.ug === u.id ? 'selected' : ''}>${u.name}</option>`).join('')}</select>
+                    <select class="filter-select" onchange="updateFilter('status', this.value)"><option value="all">Todos los estados</option>${actionStatuses.map(s => `<option value="${s.id}" ${filters.status === s.id ? 'selected' : ''}>${s.name}</option>`).join('')}</select>
+                    <select class="filter-select" onchange="updateFilter('priority', this.value)"><option value="all">Todas las prioridades</option>${priorities.map(p => `<option value="${p.id}" ${filters.priority === p.id ? 'selected' : ''}>${p.name}</option>`).join('')}</select>
+                    <div class="date-filter-group">
+                        <button class="date-filter-btn ${filters.dateRange === 'all' ? 'active' : ''}" onclick="updateFilter('dateRange', 'all')">Todas</button>
+                        <button class="date-filter-btn ${filters.dateRange === 'week' ? 'active' : ''}" onclick="updateFilter('dateRange', 'week')">Semana</button>
+                        <button class="date-filter-btn ${filters.dateRange === 'month' ? 'active' : ''}" onclick="updateFilter('dateRange', 'month')">Mes</button>
+                    </div>
+                </div>
+                ${filtered.length === 0 ? `<div class="empty-state"><i class="fas fa-inbox"></i><h3>No se encontraron solicitudes</h3><p>Intenta ajustar los filtros o crea una nueva solicitud</p></div>` : `<div class="card-grid">${filtered.map(req => renderRequestCard(req)).join('')}</div>`}`;
+        }
+
+        // ==================== RENDER: INFORMATIVAS ====================
+        function renderInformativas() {
+            const filtered = getInformativaRequests();
+            return `<div class="top-bar"><div><h1>Solicitudes Informativas</h1><p style="margin-top: 0.25rem; font-size: 0.875rem;">${filtered.length} solicitudes informativas</p></div><div class="top-bar-actions">${filtered.filter(isUnread).length > 0 ? `<button class="btn btn-secondary" onclick="markAllAsRead('informativa')"><i class="fas fa-check-double"></i>Marcar leídas (${filtered.filter(isUnread).length})</button>` : ''}<button class="btn btn-primary" onclick="showView('nueva')"><i class="fas fa-plus"></i>Nueva Solicitud</button>${currentUser.role === 'gerente' && selectedRequests.size > 0 ? `<button class="btn btn-success" onclick="showView('flyer')"><i class="fas fa-file-alt"></i>Flyer (${selectedRequests.size})</button>` : ''}</div></div>
+                <div class="filters-bar">
+                    <div class="search-box"><i class="fas fa-search"></i><input type="text" placeholder="Buscar informativas..." value="${filters.search}" oninput="updateFilter('search', this.value.toLowerCase())"></div>
+                    <select class="filter-select" onchange="updateFilter('sector', this.value)"><option value="all">Todos los sectores</option>${sectors.map(s => `<option value="${s.id}" ${filters.sector === s.id ? 'selected' : ''}>${s.name}</option>`).join('')}</select>
+                    <select class="filter-select" onchange="updateFilter('ug', this.value)"><option value="all">Todas las UGs</option>${UGs.map(u => `<option value="${u.id}" ${filters.ug === u.id ? 'selected' : ''}>${u.name}</option>`).join('')}</select>
+                    <select class="filter-select" onchange="updateFilter('priority', this.value)"><option value="all">Todas las prioridades</option>${priorities.map(p => `<option value="${p.id}" ${filters.priority === p.id ? 'selected' : ''}>${p.name}</option>`).join('')}</select>
+                    <div class="date-filter-group">
+                        <button class="date-filter-btn ${filters.dateRange === 'all' ? 'active' : ''}" onclick="updateFilter('dateRange', 'all')">Todas</button>
+                        <button class="date-filter-btn ${filters.dateRange === 'week' ? 'active' : ''}" onclick="updateFilter('dateRange', 'week')">Semana</button>
+                        <button class="date-filter-btn ${filters.dateRange === 'month' ? 'active' : ''}" onclick="updateFilter('dateRange', 'month')">Mes</button>
+                    </div>
+                </div>
+                ${filtered.length === 0 ? `<div class="empty-state"><i class="fas fa-info-circle"></i><h3>No hay solicitudes informativas</h3><p>Crea una nueva solicitud de tipo informativa</p></div>` : `<div class="card-grid">${filtered.map(req => renderRequestCard(req)).join('')}</div>`}`;
+        }
+
+        function toggleSelection(id) {
+            if (selectedRequests.has(id)) selectedRequests.delete(id);
+            else selectedRequests.add(id);
+            const card = document.getElementById(`card-${id}`);
+            if (card) card.classList.toggle('selected', selectedRequests.has(id));
+            if (currentView === 'solicitudes' || currentView === 'flyer' || currentView === 'informativas') showView(currentView);
+        }
+
+        // ==================== RENDER: KANBAN ====================
+        function renderKanban() {
+            const filtered = getActionRequests();
+            return `<div class="top-bar"><div><h1>Tablero Kanban</h1><p style="margin-top: 0.25rem; font-size: 0.875rem;">Arrastra tarjetas para cambiar de estado</p></div><div class="top-bar-actions"><button class="btn btn-primary" onclick="showView('nueva')"><i class="fas fa-plus"></i>Nueva Solicitud</button></div></div>
+                <div class="filters-bar">
+                    <div class="search-box"><i class="fas fa-search"></i><input type="text" placeholder="Buscar..." value="${filters.search}" oninput="updateFilter('search', this.value.toLowerCase())"></div>
+                    <select class="filter-select" onchange="updateFilter('sector', this.value)"><option value="all">Todos los sectores</option>${sectors.map(s => `<option value="${s.id}" ${filters.sector === s.id ? 'selected' : ''}>${s.name}</option>`).join('')}</select>
+                    <select class="filter-select" onchange="updateFilter('ug', this.value)"><option value="all">Todas las UGs</option>${UGs.map(u => `<option value="${u.id}" ${filters.ug === u.id ? 'selected' : ''}>${u.name}</option>`).join('')}</select>
+                </div>
+                <div class="kanban-container">${actionStatuses.map(status => {
+                    const statusRequests = filtered.filter(r => r.status === status.id);
+                    return `<div class="kanban-column" data-status="${status.id}" ondrop="handleDrop(event)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
+                        <div class="kanban-header"><div style="display: flex; align-items: center; gap: 0.5rem;"><i class="fas ${status.icon}"></i><span>${status.name}</span></div><span class="count">${statusRequests.length}</span></div>
+                        ${statusRequests.length === 0 ? '<div style="text-align: center; padding: 2rem; color: var(--text-muted); font-size: 0.875rem;">Sin solicitudes</div>' : statusRequests.map(req => renderKanbanCard(req)).join('')}
+                    </div>`;
+                }).join('')}</div>`;
+        }
+
+        function renderKanbanCard(req) {
+            const sector = sectors.find(s => s.id === req.sector);
+            const priority = priorities.find(p => p.id === req.priority);
+            const type = requestTypes.find(t => t.id === req.type);
+            const isGerente = currentUser.role === 'gerente';
+            return `<div class="kanban-card" ${isGerente ? 'draggable="true"' : ''} data-id="${req.id}" ${isGerente ? 'ondragstart="handleDragStart(event)" ondragend="handleDragEnd(event)"' : ''} onclick="showDetail('${req.id}')">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
+                    <span style="font-size: 0.75rem; font-weight: 700; color: var(--primary); font-family: monospace;">${req.id}</span>
+                    <span class="card-type ${type.id === 'informativa' ? 'type-informativa' : 'type-accion'}" style="font-size: 0.625rem;">${type.name}</span>
+                </div>
+                <div style="font-weight: 600; font-size: 0.875rem; color: var(--text-primary); margin-bottom: 0.5rem; line-height: 1.3;">${req.title}</div>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                    <span class="meta-tag ${priority.class}" style="font-size: 0.625rem;">${priority.name}</span>
+                    <span class="meta-tag sector" style="font-size: 0.625rem;">${sector?.name || req.sector}</span>
+                </div>
+                ${!isGerente ? '<div style="margin-top: 0.5rem; font-size: 0.625rem; color: var(--text-muted); text-align: center;"><i class="fas fa-lock"></i> Solo lectura</div>' : ''}
+            </div>`;
+        }
+
+        function handleDragStart(e) {
+            e.target.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', e.target.dataset.id);
+        }
+
+        function handleDragEnd(e) {
+            e.target.classList.remove('dragging');
+            document.querySelectorAll('.kanban-column').forEach(col => col.style.borderColor = 'var(--border-color)');
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            const column = e.target.closest('.kanban-column');
+            if (column) column.style.borderColor = 'var(--primary)';
+        }
+
+        function handleDragLeave(e) {
+            const column = e.target.closest('.kanban-column');
+            if (column) column.style.borderColor = 'var(--border-color)';
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            if (currentUser.role !== 'gerente') {
+                showToast('No tienes permisos para cambiar el estado de las solicitudes', 'error');
+                return;
+            }
+            const column = e.target.closest('.kanban-column');
+            if (!column) return;
+            column.style.borderColor = 'var(--border-color)';
+            const id = e.dataTransfer.getData('text/plain');
+            const newStatus = column.dataset.status;
+            if (id && newStatus) changeStatus(id, newStatus);
+        }
+
+        // ==================== RENDER: NUEVA SOLICITUD ====================
+        function renderNuevaSolicitud() {
+            return `<div class="top-bar"><div><h1>Nueva Solicitud</h1><p style="margin-top: 0.25rem; font-size: 0.875rem;">Crear una nueva solicitud para el equipo ejecutivo</p></div></div>
+                <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 1rem; padding: 2rem; max-width: 700px;">
+                    <form id="newRequestForm" onsubmit="saveNewRequest(event)">
+                        <div class="form-group"><label>Título de la Solicitud</label><input type="text" name="title" required placeholder="Ej: Reporte mensual de ventas"></div>
+                        <div class="form-row">
+                            <div class="form-group"><label>Tipo de Solicitud</label><select name="type" required onchange="handleTypeChange(this.value)">${requestTypes.map(t => `<option value="${t.id}">${t.name}</option>`).join('')}</select><p class="form-hint" id="typeHint">${requestTypes[0].desc}</p></div>
+                            <div class="form-group"><label>Prioridad</label><select name="priority" required>${priorities.map(p => `<option value="${p.id}">${p.name}</option>`).join('')}</select></div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group"><label>Sector</label><select name="sector" required>${sectors.map(s => `<option value="${s.id}" ${s.id === currentUser.sector ? 'selected' : ''}>${s.name}</option>`).join('')}</select></div>
+                            <div class="form-group"><label>Unidad de Gestión (UG)</label><select name="ug" required>${UGs.map(u => `<option value="${u.id}" ${u.id === currentUser.ug ? 'selected' : ''}>${u.name}</option>`).join('')}</select></div>
+                        </div>
+                        <div class="form-group"><label>Descripción Detallada</label><textarea name="description" required placeholder="Describe la solicitud con el mayor detalle posible..."></textarea></div>
+                        <div class="form-group" id="actionFieldGroup" style="display: none;"><label>Acción a Realizar</label><textarea name="action" placeholder="Indica qué acción concreta debe realizarse..."></textarea><p class="form-hint">Este campo aparece en el flyer para dejar clara la tarea a ejecutar.</p></div>
+                        <div style="display: flex; gap: 0.75rem; justify-content: flex-end;">
+                            <button type="button" class="btn btn-secondary" onclick="showView('solicitudes')">Cancelar</button>
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i>Crear Solicitud</button>
+                        </div>
+                    </form>
+                </div>`;
+        }
+
+        function handleTypeChange(type) {
+            const hint = document.getElementById('typeHint');
+            const typeObj = requestTypes.find(t => t.id === type);
+            if (hint && typeObj) hint.textContent = typeObj.desc;
+            const actionGroup = document.getElementById('actionFieldGroup');
+            if (actionGroup) actionGroup.style.display = type === 'accion' ? 'block' : 'none';
+        }
+
+        async function saveNewRequest(event) {
+            event.preventDefault();
+            const form = event.target;
+            const formData = new FormData(form);
+            const type = formData.get('type');
+            const maxNum = requests.reduce((m, r) => {
+                const n = parseInt(String(r.id).replace(/\D/g, ''), 10) || 0;
+                return Math.max(m, n);
+            }, 0);
+            const newReq = {
+                id: 'SOL-' + String(maxNum + 1).padStart(3, '0'),
+                title: formData.get('title'),
+                description: formData.get('description'),
+                type: type,
+                status: type === 'accion' ? 'pendiente' : null,
+                action: type === 'accion' ? (formData.get('action') || '').trim() : null,
+                priority: formData.get('priority'),
+                sector: formData.get('sector'),
+                ug: formData.get('ug'),
+                requesterId: currentUser.id,
+                requesterName: currentUser.name,
+                createdAt: new Date().toISOString().split('T')[0],
+                assignedTo: null,
+                comments: [],
+                history: type === 'accion' ? [{date: new Date().toLocaleString('es-ES'), action: 'Creada', user: currentUser.name}] : [],
+                usedInFlyer: false
+            };
+            requests.push(newReq);
+            await persistRequest(newReq);
+            markAsRead(newReq.id); // el autor no necesita notificarse a sí mismo
+            showToast('Solicitud creada exitosamente', 'success');
+            showView('solicitudes');
+        }
+
+        // ==================== DETAIL VIEW ====================
+        function showDetail(id) {
+            const req = requests.find(r => r.id === id);
+            if (!req) return;
+            markAsRead(id); // al abrir el detalle la notificación desaparece
+            const sector = sectors.find(s => s.id === req.sector);
+            const ug = UGs.find(u => u.id === req.ug);
+            const priority = priorities.find(p => p.id === req.priority);
+            const type = requestTypes.find(t => t.id === req.type);
+            const assignedUser = req.assignedTo ? users.find(u => u.id === req.assignedTo) : null;
+            const isGerente = currentUser.role === 'gerente';
+            const canEdit = isGerente || req.requesterId === currentUser.id;
+            const isInformativa = req.type === 'informativa';
+            const status = isInformativa ? null : actionStatuses.find(s => s.id === req.status);
+            const availableStatuses = isInformativa ? [] : actionStatuses;
+
+            document.getElementById('mainContent').innerHTML = `<div class="top-bar"><div><button class="btn btn-secondary" onclick="showView('${isInformativa ? 'informativas' : 'solicitudes'}')" style="margin-bottom: 0.5rem;"><i class="fas fa-arrow-left"></i>Volver</button><h1>${req.title}</h1><p style="margin-top: 0.25rem; font-size: 0.875rem;">${req.id}</p></div><div class="top-bar-actions">${canEdit ? `<button class="btn btn-secondary" onclick="openEditModal('${req.id}')"><i class="fas fa-edit"></i>Editar</button>` : ''}${isGerente && !isInformativa && req.status !== 'cerrada' ? `<button class="btn btn-primary" onclick="openDelegateModal('${req.id}')"><i class="fas fa-user-plus"></i>Delegar</button>` : ''}${canDeleteRequest(req) ? `<button class="btn btn-danger" onclick="deleteRequest('${req.id}')"><i class="fas fa-trash"></i>Eliminar</button>` : ''}</div></div>
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem;">
+                    <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 1rem; padding: 1.5rem;">
+                        <div style="display: flex; gap: 0.75rem; margin-bottom: 1.5rem; flex-wrap: wrap;">
+                            <span class="card-type ${type.id === 'informativa' ? 'type-informativa' : 'type-accion'}">${type.name}</span>
+                            ${status ? `<span class="card-status ${status.color}"><i class="fas ${status.icon}"></i> ${status.name}</span>` : '<span class="info-badge"><i class="fas fa-info-circle"></i> Informativa</span>'}
+                            <span class="meta-tag ${priority.class}">${priority.name}</span>
+                        </div>
+                        <div style="margin-bottom: 1.5rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;">
+                            <div><span style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; display: block; margin-bottom: 0.25rem;">Sector</span><span style="color: var(--text-primary); font-weight: 600;">${sector?.name || req.sector}</span></div>
+                            <div><span style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; display: block; margin-bottom: 0.25rem;">Unidad de Gestión</span><span style="color: var(--text-primary); font-weight: 600;">${ug?.name || req.ug}</span></div>
+                            <div><span style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; display: block; margin-bottom: 0.25rem;">Solicitante</span><span style="color: var(--text-primary); font-weight: 600;">${req.requesterName}</span></div>
+                            <div><span style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; display: block; margin-bottom: 0.25rem;">Fecha Creación</span><span style="color: var(--text-primary); font-weight: 600;">${req.createdAt}</span></div>
+                            ${assignedUser ? `<div><span style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; display: block; margin-bottom: 0.25rem;">Asignado a</span><span style="color: var(--text-primary); font-weight: 600;">${assignedUser.name}</span></div>` : ''}
+                            ${req.usedInFlyer ? `<div><span style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; display: block; margin-bottom: 0.25rem;">Flyer</span><span style="color: #6ee7b7; font-weight: 600;"><i class="fas fa-check-circle"></i> Incluida</span></div>` : ''}
+                        </div>
+                        <h3 style="color: var(--text-primary); font-size: 1rem; margin-bottom: 0.75rem;">Descripción</h3>
+                        <p style="color: var(--text-muted); line-height: 1.7; font-size: 0.9375rem; white-space: pre-wrap;">${req.description}</p>
+                        ${!isInformativa && req.action ? `<div style="margin-top: 1.25rem;"><h3 style="color: var(--text-primary); font-size: 1rem; margin-bottom: 0.5rem;"><i class="fas fa-bolt" style="color: var(--executive-gold); margin-right: 0.4rem;"></i>Acción a Realizar</h3><p style="color: var(--text-secondary); line-height: 1.7; font-size: 0.9375rem; white-space: pre-wrap; padding: 0.75rem 1rem; background: var(--bg-input); border-left: 3px solid var(--executive-gold); border-radius: 0 0.5rem 0.5rem 0;">${req.action}</p></div>` : ''}
+                        ${isGerente && !isInformativa ? `<div style="margin-top: 1.5rem;"><h3 style="color: var(--text-primary); font-size: 1rem; margin-bottom: 0.75rem;">Cambiar Estado</h3><div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">${availableStatuses.filter(s => s.id !== 'delegado').map(s => `<button class="btn btn-sm ${s.id === req.status ? 'btn-primary' : 'btn-secondary'}" onclick="changeStatus('${req.id}', '${s.id}')" ${s.id === req.status ? 'disabled' : ''}><i class="fas ${s.icon}"></i>${s.name}</button>`).join('')}</div><p style="color: var(--text-muted); font-size: 0.75rem; margin-top: 0.5rem;"><i class="fas fa-info-circle"></i> El estado "Delegado" se asigna automáticamente al delegar la solicitud.</p></div>` : ''}
+                    </div>
+                    <div>
+                        <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 1rem; padding: 1.5rem; margin-bottom: 1rem;">
+                            <h3 style="color: var(--text-primary); font-size: 1rem; margin-bottom: 1rem;"><i class="fas fa-history" style="color: var(--primary); margin-right: 0.5rem;"></i>Historial</h3>
+                            <div style="display: flex; flex-direction: column; gap: 0.75rem;">${req.history.length === 0 ? '<p style="color: var(--text-muted); font-size: 0.875rem;">Sin historial</p>' : req.history.map(h => `<div style="padding: 0.75rem; background: var(--bg-input); border-radius: 0.5rem; border-left: 3px solid var(--primary);"><div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.25rem;">${h.date}</div><div style="font-size: 0.875rem; color: var(--text-secondary);"><strong>${h.action}</strong> por ${h.user}</div></div>`).join('')}</div>
+                        </div>
+                        <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 1rem; padding: 1.5rem;">
+                            <h3 style="color: var(--text-primary); font-size: 1rem; margin-bottom: 1rem;"><i class="fas fa-comments" style="color: var(--primary); margin-right: 0.5rem;"></i>Comentarios</h3>
+                            <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1rem;">${req.comments.length === 0 ? '<p style="color: var(--text-muted); font-size: 0.875rem;">Sin comentarios</p>' : req.comments.map(c => `<div style="padding: 0.75rem; background: var(--bg-input); border-radius: 0.5rem;"><div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;"><span style="font-weight: 600; color: var(--text-primary); font-size: 0.875rem;">${c.author}</span><span style="font-size: 0.75rem; color: var(--text-muted);">${c.date}</span></div><p style="color: var(--text-muted); font-size: 0.875rem;">${c.text}</p></div>`).join('')}</div>
+                            <div style="display: flex; gap: 0.5rem;"><input type="text" id="commentInput" placeholder="Agregar comentario..." style="flex: 1; padding: 0.625rem; border: 1px solid var(--border-color); border-radius: 0.5rem; background: var(--bg-input); color: var(--text-primary); font-family: inherit;" onkeypress="if(event.key==='Enter') addComment('${req.id}')"><button class="btn btn-primary btn-sm" onclick="addComment('${req.id}')"><i class="fas fa-paper-plane"></i></button></div>
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        function changeStatus(id, newStatus) {
+            if (currentUser.role !== 'gerente') {
+                showToast('No tienes permisos para cambiar el estado de las solicitudes', 'error');
+                return;
+            }
+            const req = requests.find(r => r.id === id);
+            if (!req) return;
+            const oldStatus = req.status;
+            req.status = newStatus;
+            const statusName = actionStatuses.find(s => s.id === newStatus)?.name;
+            req.history.push({date: new Date().toLocaleString('es-ES'), action: `Estado cambiado a ${statusName}`, user: currentUser.name});
+            persistRequest(req);
+            showToast(`Estado actualizado: ${statusName}`, 'success');
+            showDetail(id);
+        }
+
+        function addComment(id) {
+            const input = document.getElementById('commentInput');
+            const text = input?.value.trim();
+            if (!text) return;
+            const req = requests.find(r => r.id === id);
+            if (req) {
+                req.comments.push({author: currentUser.name, text, date: new Date().toLocaleString('es-ES')});
+                persistRequest(req);
+                showDetail(id);
+                showToast('Comentario agregado', 'success');
+            }
+        }
+
+        // ==================== ELIMINAR SOLICITUD (carga por error) ====================
+        // Solo se puede eliminar si: el usuario tiene permiso, NO está en un flyer y NO fue delegada
+        function canDeleteRequest(req) {
+            if (!req || !currentUser) return false;
+            if (currentUser.role !== 'gerente' && req.requesterId !== currentUser.id) return false;
+            if (req.usedInFlyer) return false;
+            if (req.assignedTo) return false; // ya fue delegada
+            return true;
+        }
+
+        function deleteRequest(id) {
+            const req = requests.find(r => r.id === id);
+            if (!req) return;
+            if (currentUser.role !== 'gerente' && req.requesterId !== currentUser.id) {
+                showToast('No tienes permisos para eliminar esta solicitud', 'error');
+                return;
+            }
+            if (req.usedInFlyer) {
+                showToast('No se puede eliminar: la solicitud está incluida en un flyer emitido', 'error');
+                return;
+            }
+            if (req.assignedTo) {
+                showToast('No se puede eliminar: la solicitud ya fue delegada', 'error');
+                return;
+            }
+            confirmDialog({
+                title: 'Eliminar solicitud',
+                danger: true,
+                message: `¿Seguro que querés eliminar la solicitud <strong style="color: var(--text-primary);">${req.id} · ${req.title}</strong>?`,
+                warning: 'Esta acción no se puede deshacer. Usala solo si la solicitud se cargó por error.',
+                confirmText: 'Eliminar solicitud',
+                onConfirm: async () => {
+                    await removeRequestDb(id);
+                    requests = requests.filter(r => r.id !== id);
+                    selectedRequests.delete(id);
+                    readIds.delete(id);
+                    updateBadge();
+                    showToast('Solicitud eliminada', 'success');
+                    showView(req.type === 'informativa' ? 'informativas' : 'solicitudes');
+                }
+            });
+        }
+
+        // ==================== EDIT MODAL ====================
+        function openEditModal(id) {
+            const req = requests.find(r => r.id === id);
+            if (!req) return;
+            const modal = document.getElementById('modal');
+            const content = document.getElementById('modalContent');
+            const isInformativa = req.type === 'informativa';
+            content.innerHTML = `<div class="modal-header"><h2><i class="fas fa-edit" style="color: var(--primary); margin-right: 0.5rem;"></i>Editar Solicitud</h2><button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button></div>
+                <div class="modal-body"><form id="editForm" onsubmit="saveEdit(event, '${id}')"><div class="form-group"><label>Título</label><input type="text" name="title" value="${req.title}" required></div><div class="form-row"><div class="form-group"><label>Tipo</label><select name="type" required>${requestTypes.map(t => `<option value="${t.id}" ${t.id === req.type ? 'selected' : ''}>${t.name}</option>`).join('')}</select></div><div class="form-group"><label>Prioridad</label><select name="priority" required>${priorities.map(p => `<option value="${p.id}" ${p.id === req.priority ? 'selected' : ''}>${p.name}</option>`).join('')}</select></div></div><div class="form-row"><div class="form-group"><label>Sector</label><select name="sector" required>${sectors.map(s => `<option value="${s.id}" ${s.id === req.sector ? 'selected' : ''}>${s.name}</option>`).join('')}</select></div><div class="form-group"><label>UG</label><select name="ug" required>${UGs.map(u => `<option value="${u.id}" ${u.id === req.ug ? 'selected' : ''}>${u.name}</option>`).join('')}</select></div></div>${currentUser.role === 'gerente' && !isInformativa ? `<div class="form-group"><label>Estado</label><select name="status" required>${actionStatuses.filter(s => s.id !== 'delegado' || req.status === 'delegado').map(s => `<option value="${s.id}" ${s.id === req.status ? 'selected' : ''} ${s.id === 'delegado' ? 'disabled' : ''}>${s.name}${s.id === 'delegado' ? ' (solo vía Delegar)' : ''}</option>`).join('')}</select></div>` : ''}${!isInformativa ? `<div class="form-group"><label>Acción a Realizar</label><textarea name="action" placeholder="Indica qué acción concreta debe realizarse...">${req.action || ''}</textarea></div>` : ''}<div class="form-group"><label>Descripción</label><textarea name="description" required>${req.description}</textarea></div></form></div>
+                <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal()">Cancelar</button><button class="btn btn-primary" onclick="document.getElementById('editForm').dispatchEvent(new Event('submit'))"><i class="fas fa-save"></i>Guardar Cambios</button></div>`;
+            modal.classList.add('active');
+        }
+
+        function saveEdit(event, id) {
+            event.preventDefault();
+            const form = event.target;
+            const formData = new FormData(form);
+            const req = requests.find(r => r.id === id);
+            if (req) {
+                const oldStatus = req.status;
+                req.title = formData.get('title');
+                req.type = formData.get('type');
+                req.priority = formData.get('priority');
+                req.sector = formData.get('sector');
+                req.ug = formData.get('ug');
+                req.description = formData.get('description');
+                if (req.type === 'accion') {
+                    req.action = (formData.get('action') || '').trim();
+                } else {
+                    req.action = null;
+                }
+                if (currentUser.role === 'gerente' && req.type === 'accion') {
+                    const newStatus = formData.get('status');
+                    if (newStatus && newStatus !== oldStatus) {
+                        req.status = newStatus;
+                        const statusName = actionStatuses.find(s => s.id === newStatus)?.name;
+                        req.history.push({date: new Date().toLocaleString('es-ES'), action: `Estado cambiado a ${statusName}`, user: currentUser.name});
+                    }
+                }
+                persistRequest(req);
+                closeModal();
+                showToast('Solicitud actualizada', 'success');
+                showDetail(id);
+            }
+        }
+
+        // ==================== DELEGATE MODAL ====================
+        function openDelegateModal(id) {
+            const req = requests.find(r => r.id === id);
+            if (!req || req.type === 'informativa') {
+                showToast('Las solicitudes informativas no se delegan', 'warning');
+                return;
+            }
+            const modal = document.getElementById('modal');
+            const content = document.getElementById('modalContent');
+            const availableUsers = users.filter(u => u.id !== currentUser.id && u.role === 'colaborador');
+            content.innerHTML = `<div class="modal-header"><h2><i class="fas fa-user-plus" style="color: var(--primary); margin-right: 0.5rem;"></i>Delegar Solicitud</h2><button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button></div>
+                <div class="modal-body">
+                    <p style="color: var(--text-muted); margin-bottom: 1rem;">Solicitud: <strong style="color: var(--text-primary);">${req.title}</strong></p>
+                    <div class="form-group"><label>Seleccionar Responsable</label><select id="delegateUser" required onchange="updateEmailPreview('${id}')">${availableUsers.map(u => `<option value="${u.id}">${u.name} (${sectors.find(s => s.id === u.sector)?.name || u.sector} - ${UGs.find(g => g.id === u.ug)?.name || u.ug})</option>`).join('')}</select></div>
+                    <label style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.875rem 1rem; background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 0.5rem; cursor: pointer; margin-bottom: 1rem;">
+                        <span style="color: var(--text-primary); font-weight: 600; font-size: 0.9375rem;"><i class="fas fa-envelope" style="color: var(--primary); margin-right: 0.5rem;"></i>Enviar correo de notificación</span>
+                        <span class="switch"><input type="checkbox" id="delegateSendEmail" checked onchange="toggleEmailPreview()"><span class="switch-slider"></span></span>
+                    </label>
+                    <div class="delegation-preview" id="emailPreviewWrap"><h4><i class="fas fa-envelope" style="color: var(--primary);"></i> Correo (editá el texto si necesitás ajustarlo)</h4><textarea id="delegateEmailBody" class="email-edit-box">${generateDelegationEmail(req, availableUsers[0])}</textarea></div>
+                </div>
+                <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal()">Cancelar</button><button class="btn btn-primary" onclick="confirmDelegation('${id}')"><i class="fas fa-paper-plane"></i>Delegar</button></div>`;
+            modal.classList.add('active');
+        }
+
+        function toggleEmailPreview() {
+            const on = document.getElementById('delegateSendEmail').checked;
+            const wrap = document.getElementById('emailPreviewWrap');
+            if (wrap) wrap.style.display = on ? 'block' : 'none';
+        }
+
+        function updateEmailPreview(reqId) {
+            const userId = document.getElementById('delegateUser')?.value;
+            const req = requests.find(r => r.id === reqId);
+            const user = users.find(u => u.id === userId);
+            if (req && user) {
+                document.getElementById('delegateEmailBody').value = generateDelegationEmail(req, user);
+            }
+        }
+
+        function generateDelegationEmail(req, assigned) {
+            const ug = UGs.find(u => u.id === req.ug);
+            return `Asunto: Delegación de Solicitud ${req.id} - ${req.title}
+
+Estimado/a ${assigned ? assigned.name : '[COLABORADOR]'},
+
+Se te ha asignado la siguiente solicitud para su tratamiento:
+
+Solicitud: ${req.id}
+Título: ${req.title}
+Unidad de Gestión: ${ug?.name || req.ug}
+Prioridad: ${req.priority.toUpperCase()}
+Fecha de creación: ${req.createdAt}
+
+Descripción:
+${req.description}
+
+Por favor, revisa el detalle en el sistema ExecutiveFlow y actualiza el estado según el avance.
+
+Saludos,
+${currentUser.name}
+Gerente`;
+        }
+
+        function confirmDelegation(id) {
+            const userId = document.getElementById('delegateUser').value;
+            const req = requests.find(r => r.id === id);
+            const assigned = users.find(u => u.id === userId);
+            if (req && assigned) {
+                const sendEmail = document.getElementById('delegateSendEmail').checked;
+                const emailBody = document.getElementById('delegateEmailBody').value;
+                req.status = 'delegado';
+                req.assignedTo = userId;
+                req.history.push({date: new Date().toLocaleString('es-ES'), action: `Delegada a ${assigned.name}${sendEmail ? ' (correo pendiente)' : ' (sin correo)'}`, user: currentUser.name});
+                persistRequest(req);
+                closeModal();
+                if (sendEmail) {
+                    // El envío de correo se activará al configurar Gmail (Edge Function send-email).
+                    // El texto editado por el gerente queda en emailBody, listo para enviarse.
+                    showToast(`Solicitud delegada a ${assigned.name} · correo pendiente de configurar`, 'success');
+                } else {
+                    showToast(`Solicitud delegada a ${assigned.name} · sin correo`, 'success');
+                }
+                showDetail(id);
+            }
+        }
+
+        // ==================== FLYER GENERATION ====================
+        // Renderiza una solicitud dentro del flyer (sin N° de solicitud; con acción y delegado)
+        function renderFlyerItem(req, idx) {
+            const status = actionStatuses.find(s => s.id === req.status) || {name: 'Informativa'};
+            const priority = priorities.find(p => p.id === req.priority);
+            const type = requestTypes.find(t => t.id === req.type);
+            const assigned = req.assignedTo ? users.find(u => u.id === req.assignedTo) : null;
+            const bg = status.id === 'pendiente' ? '#fef3c7' : status.id === 'delegado' ? '#dbeafe' : status.id === 'tratamiento' ? '#e0e7ff' : status.id === 'onhold' ? '#fce7f3' : '#d1fae5';
+            const fg = status.id === 'pendiente' ? '#92400e' : status.id === 'delegado' ? '#1e40af' : status.id === 'tratamiento' ? '#3730a3' : status.id === 'onhold' ? '#9d174d' : '#065f46';
+            return `<div class="flyer-item">
+                <div class="flyer-item-number">${idx + 1}</div>
+                <div class="flyer-item-content">
+                    <div class="flyer-item-title">${req.title}</div>
+                    ${req.type === 'accion' && req.action ? `<div class="flyer-item-action"><span class="flyer-action-label">Acción a realizar</span>${req.action}</div>` : ''}
+                    <div class="flyer-item-meta">
+                        <span style="color: ${type.id === 'informativa' ? '#3b82f6' : '#f59e0b'};">${type.name}</span>
+                        <span>Prioridad: ${priority.name}</span>
+                        <span>Solicitante: ${req.requesterName}</span>
+                        ${assigned ? `<span>Delegado a: <strong style="color:#0f172a;">${assigned.name}</strong></span>` : ''}
+                    </div>
+                </div>
+                <span class="flyer-item-status" style="background: ${bg}; color: ${fg};">${status.name}</span>
+            </div>`;
+        }
+
+        function renderFlyerBuilder() {
+            const selected = requests.filter(r => selectedRequests.has(r.id));
+            if (selected.length === 0) {
+                return `<div class="top-bar"><div><h1>Generar Flyer Ejecutivo</h1><p style="margin-top: 0.25rem; font-size: 0.875rem;">Selecciona solicitudes para armar el flyer de reunión</p></div></div>
+                    <div class="empty-state"><i class="fas fa-file-alt"></i><h3>No hay solicitudes seleccionadas</h3><p>Ve a la lista de solicitudes y selecciona las que quieras incluir en el flyer</p><button class="btn btn-primary" onclick="showView('solicitudes')" style="margin-top: 1rem;"><i class="fas fa-arrow-left"></i>Ir a Solicitudes</button></div>`;
+            }
+            return `<div class="top-bar"><div><h1>Generar Flyer Ejecutivo</h1><p style="margin-top: 0.25rem; font-size: 0.875rem;">${selected.length} solicitudes seleccionadas</p></div><div class="top-bar-actions"><button class="btn btn-success" onclick="generateFlyer()"><i class="fas fa-eye"></i>Vista Previa</button><button class="btn btn-secondary" onclick="selectedRequests.clear(); showView('flyer');"><i class="fas fa-times"></i>Limpiar</button></div></div>
+                <div class="card-grid">${selected.map(req => renderRequestCard(req)).join('')}</div>`;
+        }
+
+        function generateFlyer() {
+            const selected = requests.filter(r => selectedRequests.has(r.id));
+            if (selected.length === 0) return;
+
+            // Mark as used in flyer
+            selected.forEach(req => { req.usedInFlyer = true; });
+
+            // Save flyer to history
+            const flyerId = 'FLY-' + String(flyers.length + 1).padStart(3, '0');
+            flyers.push({
+                id: flyerId,
+                date: new Date().toISOString().split('T')[0],
+                title: `Resumen Ejecutivo - ${new Date().toLocaleDateString('es-ES')}`,
+                requests: selected.map(r => r.id)
+            });
+
+            persistRequests(selected);
+            persistFlyer(flyers[flyers.length - 1]);
+            selectedRequests.clear();
+
+            // Group by UG
+            const byUG = {};
+            selected.forEach(req => {
+                if (!byUG[req.ug]) byUG[req.ug] = [];
+                byUG[req.ug].push(req);
+            });
+
+            const today = new Date().toLocaleDateString('es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+            const flyerHTML = `<div class="flyer-header">
+                <div class="flyer-eyebrow">Documento Confidencial · Uso Interno</div>
+                <h1>ExecutiveFlow</h1>
+                <div class="subtitle">Resumen Ejecutivo de Solicitudes</div>
+                <div style="margin-top: 1rem; font-size: 0.8125rem; opacity: 0.7; text-transform: capitalize;">${today}</div>
+            </div>
+            <div class="flyer-body">
+                ${Object.keys(byUG).sort().map((ugId) => {
+                    const ug = UGs.find(u => u.id === ugId);
+                    const ugRequests = byUG[ugId];
+                    return `<div class="flyer-ug-section">
+                        <div class="flyer-ug-title"><i class="fas fa-sitemap" style="color: var(--executive-gold);"></i> ${ug?.name || ugId}</div>
+                        ${ugRequests.map((req, idx) => renderFlyerItem(req, idx)).join('')}
+                    </div>`;
+                }).join('')}
+            </div>
+            <div class="flyer-footer">
+                Documento generado por ExecutiveFlow | Total de solicitudes: ${selected.length} | Flyer ID: ${flyerId}
+            </div>`;
+
+            document.getElementById('flyerContent').innerHTML = flyerHTML + `<div class="flyer-actions"><button class="btn btn-secondary" onclick="closeFlyer()"><i class="fas fa-times"></i>Cerrar</button><button class="btn btn-primary" onclick="window.print()"><i class="fas fa-print"></i>Imprimir / PDF</button></div>`;
+            document.getElementById('flyerOverlay').classList.add('active');
+            showToast('Solicitudes marcadas como incluidas en flyer', 'success');
+        }
+
+        function closeFlyer() {
+            document.getElementById('flyerOverlay').classList.remove('active');
+        }
+
+        // ==================== FLYER HISTORY ====================
+        function renderFlyerHistory() {
+            const sortedFlyers = [...flyers].sort((a, b) => new Date(b.date) - new Date(a.date));
+            return `<div class="top-bar"><div><h1>Flyers Emitidos</h1><p style="margin-top: 0.25rem; font-size: 0.875rem;">Historial de flyers generados para reuniones ejecutivas</p></div></div>
+                ${sortedFlyers.length === 0 ? `<div class="empty-state"><i class="fas fa-history"></i><h3>No hay flyers emitidos</h3><p>Genera tu primer flyer desde la sección de solicitudes</p></div>` : 
+                `<div style="display: flex; flex-direction: column; gap: 0.75rem;">${sortedFlyers.map(flyer => renderFlyerHistoryCard(flyer)).join('')}</div>`}`;
+        }
+
+        function renderFlyerHistoryCard(flyer) {
+            const flyerRequests = flyer.requests.map(id => requests.find(r => r.id === id)).filter(Boolean);
+            const byUG = {};
+            flyerRequests.forEach(req => {
+                if (!byUG[req.ug]) byUG[req.ug] = [];
+                byUG[req.ug].push(req);
+            });
+            return `<div class="flyer-history-card">
+                <div class="flyer-history-header">
+                    <div class="flyer-history-title"><i class="fas fa-file-alt" style="color: var(--primary); margin-right: 0.5rem;"></i>${flyer.title}</div>
+                    <div class="flyer-history-date">${flyer.date}</div>
+                </div>
+                <div class="flyer-history-meta">
+                    <span><i class="fas fa-hashtag" style="margin-right: 0.25rem;"></i>${flyer.id}</span>
+                    <span><i class="fas fa-list" style="margin-right: 0.25rem;"></i>${flyer.requests.length} solicitudes</span>
+                    <span><i class="fas fa-sitemap" style="margin-right: 0.25rem;"></i>${Object.keys(byUG).length} UGs</span>
+                </div>
+                <div class="flyer-history-items">${flyerRequests.slice(0, 3).map(req => {
+                    const ug = UGs.find(u => u.id === req.ug);
+                    return `<div class="flyer-history-item"><span><strong>${req.id}</strong> - ${req.title}</span><span class="ug-tag">${ug?.name || req.ug}</span></div>`;
+                }).join('')}${flyerRequests.length > 3 ? `<div style="text-align: center; padding: 0.5rem; color: var(--text-muted); font-size: 0.75rem;">+${flyerRequests.length - 3} solicitudes más</div>` : ''}</div>
+                <div style="margin-top: 0.75rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                    <button class="btn btn-sm btn-primary" onclick="reprintFlyer('${flyer.id}')"><i class="fas fa-print"></i>Reimprimir</button>
+                    <button class="btn btn-sm btn-secondary" onclick="viewFlyerDetail('${flyer.id}')"><i class="fas fa-eye"></i>Ver Detalle</button>
+                    <button class="btn btn-sm btn-danger" onclick="releaseFlyer('${flyer.id}')"><i class="fas fa-unlock"></i>Liberar solicitudes</button>
+                </div>
+            </div>`;
+        }
+
+        function reprintFlyer(flyerId) {
+            const flyer = flyers.find(f => f.id === flyerId);
+            if (!flyer) return;
+            const flyerRequests = flyer.requests.map(id => requests.find(r => r.id === id)).filter(Boolean);
+
+            const byUG = {};
+            flyerRequests.forEach(req => {
+                if (!byUG[req.ug]) byUG[req.ug] = [];
+                byUG[req.ug].push(req);
+            });
+
+            const today = new Date().toLocaleDateString('es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+            const flyerHTML = `<div class="flyer-header">
+                <div class="flyer-eyebrow">Documento Confidencial · Uso Interno</div>
+                <h1>ExecutiveFlow</h1>
+                <div class="subtitle">Resumen Ejecutivo de Solicitudes</div>
+                <div style="margin-top: 1rem; font-size: 0.8125rem; opacity: 0.7; text-transform: capitalize;">${today} (Reimpresión)</div>
+            </div>
+            <div class="flyer-body">
+                ${Object.keys(byUG).sort().map((ugId) => {
+                    const ug = UGs.find(u => u.id === ugId);
+                    const ugRequests = byUG[ugId];
+                    return `<div class="flyer-ug-section">
+                        <div class="flyer-ug-title"><i class="fas fa-sitemap" style="color: var(--executive-gold);"></i> ${ug?.name || ugId}</div>
+                        ${ugRequests.map((req, idx) => renderFlyerItem(req, idx)).join('')}
+                    </div>`;
+                }).join('')}
+            </div>
+            <div class="flyer-footer">
+                Documento reimpreso por ExecutiveFlow | Original: ${flyer.id} | Total: ${flyerRequests.length} solicitudes
+            </div>`;
+
+            document.getElementById('flyerContent').innerHTML = flyerHTML + `<div class="flyer-actions"><button class="btn btn-secondary" onclick="closeFlyer()"><i class="fas fa-times"></i>Cerrar</button><button class="btn btn-primary" onclick="window.print()"><i class="fas fa-print"></i>Imprimir / PDF</button></div>`;
+            document.getElementById('flyerOverlay').classList.add('active');
+        }
+
+        function viewFlyerDetail(flyerId) {
+            const flyer = flyers.find(f => f.id === flyerId);
+            if (!flyer) return;
+            showToast(`Flyer ${flyerId} - ${flyer.requests.length} solicitudes incluidas`, 'success');
+        }
+
+        // Abre un modal para elegir qué solicitudes del flyer liberar (por posición, no todas)
+        function releaseFlyer(flyerId) {
+            if (currentUser.role !== 'gerente') {
+                showToast('Solo el gerente puede liberar solicitudes de un flyer', 'error');
+                return;
+            }
+            const flyer = flyers.find(f => f.id === flyerId);
+            if (!flyer) return;
+            const flyerRequests = flyer.requests.map(id => requests.find(r => r.id === id)).filter(Boolean);
+            const content = document.getElementById('modalContent');
+            content.innerHTML = `
+                <div class="modal-header">
+                    <h2><i class="fas fa-unlock" style="color: var(--primary); margin-right: 0.5rem;"></i>Liberar solicitudes de ${flyer.id}</h2>
+                    <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="modal-body">
+                    <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1rem;">Seleccioná las solicitudes que querés liberar. Quedarán disponibles para incluirse en otro flyer.</p>
+                    <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                        ${flyerRequests.map((req, idx) => {
+                            const ug = UGs.find(u => u.id === req.ug);
+                            return `<label style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 0.5rem; cursor: pointer;">
+                                <input type="checkbox" class="custom-checkbox release-check" value="${req.id}">
+                                <span style="width: 26px; height: 26px; flex-shrink: 0; background: var(--primary); color: #fff; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.75rem;">${idx + 1}</span>
+                                <span style="flex: 1; min-width: 0;"><span style="display: block; color: var(--text-primary); font-weight: 600; font-size: 0.875rem;">${req.title}</span><span style="color: var(--text-muted); font-size: 0.75rem;">${ug?.name || req.ug}</span></span>
+                            </label>`;
+                        }).join('')}
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" onclick="closeModal()"><i class="fas fa-xmark"></i>Cancelar</button>
+                    <button class="btn btn-primary" onclick="confirmReleaseFlyer('${flyer.id}')"><i class="fas fa-unlock"></i>Liberar seleccionadas</button>
+                </div>`;
+            document.getElementById('modal').classList.add('active');
+        }
+
+        function confirmReleaseFlyer(flyerId) {
+            const flyer = flyers.find(f => f.id === flyerId);
+            if (!flyer) return;
+            const ids = [...document.querySelectorAll('.release-check:checked')].map(c => c.value);
+            if (ids.length === 0) {
+                showToast('Seleccioná al menos una solicitud para liberar', 'warning');
+                return;
+            }
+            const releasedReqs = ids.map(rid => requests.find(x => x.id === rid)).filter(Boolean);
+            releasedReqs.forEach(r => r.usedInFlyer = false);
+            flyer.requests = flyer.requests.filter(rid => !ids.includes(rid));
+            persistRequests(releasedReqs);
+            // Si el flyer queda vacío, se quita del historial
+            if (flyer.requests.length === 0) {
+                flyers = flyers.filter(f => f.id !== flyerId);
+                removeFlyerDb(flyerId);
+            } else {
+                persistFlyer(flyer);
+            }
+            closeModal();
+            showToast(`${ids.length} solicitud(es) liberada(s) y disponible(s) nuevamente`, 'success');
+            showView('flyerHistory');
+        }
+
+        // ==================== USER MANAGEMENT (ABM) ====================
+        function renderUsuarios() {
+            return `<div class="top-bar"><div><h1>ABM de Usuarios</h1><p style="margin-top: 0.25rem; font-size: 0.875rem;">Gestión de colaboradores del sistema</p></div><div class="top-bar-actions"><button class="btn btn-primary" onclick="openUserModal()"><i class="fas fa-user-plus"></i>Nuevo Usuario</button></div></div>
+                <div style="display: flex; flex-direction: column; gap: 0.75rem;">${users.filter(u => u.id !== currentUser.id).map(u => renderUserCard(u)).join('')}</div>`;
+        }
+
+        function renderUserCard(u) {
+            const sector = sectors.find(s => s.id === u.sector);
+            const ug = UGs.find(g => g.id === u.ug);
+            return `<div class="user-card">
+                <div class="user-card-avatar">${u.name.charAt(0)}</div>
+                <div class="user-card-info">
+                    <div class="user-card-name">${u.name}</div>
+                    <div class="user-card-meta">
+                        <span><i class="fas fa-envelope" style="margin-right: 0.25rem;"></i>${u.email}</span>
+                        <span><i class="fas fa-building" style="margin-right: 0.25rem;"></i>${sector?.name || u.sector}</span>
+                        <span><i class="fas fa-sitemap" style="margin-right: 0.25rem;"></i>${ug?.name || u.ug}</span>
+                        <span style="text-transform: uppercase; font-weight: 600; color: ${u.role === 'gerente' ? 'var(--primary)' : 'var(--text-muted)'}">${u.role}</span>
+                    </div>
+                </div>
+                <div class="user-card-actions">
+                    <button class="card-btn" onclick="openEditUserModal('${u.id}')" title="Editar"><i class="fas fa-edit"></i></button>
+                    <button class="card-btn" onclick="resetPassword('${u.id}')" title="Resetear contraseña"><i class="fas fa-key"></i></button>
+                    <button class="card-btn" style="color: #ef4444;" onclick="deleteUser('${u.id}')" title="Eliminar"><i class="fas fa-trash"></i></button>
+                </div>
+            </div>`;
+        }
+
+        function openUserModal() {
+            const modal = document.getElementById('modal');
+            const content = document.getElementById('modalContent');
+            content.innerHTML = `<div class="modal-header"><h2><i class="fas fa-user-plus" style="color: var(--primary); margin-right: 0.5rem;"></i>Nuevo Usuario</h2><button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button></div>
+                <div class="modal-body"><form id="newUserForm" onsubmit="saveNewUser(event)"><div class="form-group"><label>Nombre Completo</label><input type="text" name="name" required></div><div class="form-row"><div class="form-group"><label>Email (usuario de acceso)</label><input type="email" name="email" required placeholder="correo@empresa.com"></div><div class="form-group"><label>Contraseña Inicial</label><input type="text" name="password" required minlength="6" value="Cambiar123" placeholder="Mínimo 6 caracteres"></div></div><div class="form-row"><div class="form-group"><label>Sector</label><select name="sector" required>${sectors.map(s => `<option value="${s.id}">${s.name}</option>`).join('')}</select></div><div class="form-group"><label>Unidad de Gestión</label><select name="ug" required>${UGs.map(u => `<option value="${u.id}">${u.name}</option>`).join('')}</select></div></div><div class="form-group"><label>Rol</label><select name="role" required><option value="colaborador">Colaborador</option><option value="gerente">Gerente</option></select></div><p class="form-hint" style="color: #fbbf24;"><i class="fas fa-info-circle"></i> El usuario ingresará con su email y esta contraseña. Compartísela para su primer acceso.</p></form></div>
+                <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal()">Cancelar</button><button class="btn btn-primary" onclick="document.getElementById('newUserForm').dispatchEvent(new Event('submit'))"><i class="fas fa-save"></i>Crear Usuario</button></div>`;
+            modal.classList.add('active');
+        }
+
+        async function saveNewUser(event) {
+            event.preventDefault();
+            const fd = new FormData(event.target);
+            const email = fd.get('email').trim();
+            const password = fd.get('password');
+            if (users.find(u => u.email === email)) { showToast('Ya existe un usuario con ese email', 'error'); return; }
+            // Preservar la sesión del gerente (signUp puede iniciar sesión como el nuevo usuario)
+            const { data: { session: adminSession } } = await db.auth.getSession();
+            const { data, error } = await db.auth.signUp({ email, password });
+            if (error) { showToast('Error al crear usuario: ' + error.message, 'error'); return; }
+            if (adminSession) {
+                await db.auth.setSession({ access_token: adminSession.access_token, refresh_token: adminSession.refresh_token });
+            }
+            const newId = data.user && data.user.id;
+            if (!newId) { showToast('Usuario creado. Debe confirmar su email antes de ingresar.', 'warning'); closeModal(); return; }
+            const profile = { id: newId, name: fd.get('name'), email, role: fd.get('role'), sector: fd.get('sector'), ug: fd.get('ug') };
+            const { error: pErr } = await db.from('ef_profiles').insert(profile);
+            if (pErr) { showToast('Auth creado, pero error al guardar el perfil: ' + pErr.message, 'error'); return; }
+            users.push(dbToUser(profile));
+            closeModal();
+            showToast('Usuario creado exitosamente', 'success');
+            showView('usuarios');
+        }
+
+        function openEditUserModal(id) {
+            const u = users.find(user => user.id === id);
+            if (!u) return;
+            const modal = document.getElementById('modal');
+            const content = document.getElementById('modalContent');
+            content.innerHTML = `<div class="modal-header"><h2><i class="fas fa-edit" style="color: var(--primary); margin-right: 0.5rem;"></i>Editar Usuario</h2><button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button></div>
+                <div class="modal-body"><form id="editUserForm" onsubmit="saveEditUser(event, '${id}')"><div class="form-row"><div class="form-group"><label>Nombre</label><input type="text" name="name" value="${u.name}" required></div><div class="form-group"><label>Email</label><input type="email" name="email" value="${u.email}" required></div></div><div class="form-row"><div class="form-group"><label>Sector</label><select name="sector" required>${sectors.map(s => `<option value="${s.id}" ${s.id === u.sector ? 'selected' : ''}>${s.name}</option>`).join('')}</select></div><div class="form-group"><label>UG</label><select name="ug" required>${UGs.map(g => `<option value="${g.id}" ${g.id === u.ug ? 'selected' : ''}>${g.name}</option>`).join('')}</select></div></div><div class="form-group"><label>Rol</label><select name="role" required><option value="colaborador" ${u.role === 'colaborador' ? 'selected' : ''}>Colaborador</option><option value="gerente" ${u.role === 'gerente' ? 'selected' : ''}>Gerente</option></select></div></form></div>
+                <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal()">Cancelar</button><button class="btn btn-primary" onclick="document.getElementById('editUserForm').dispatchEvent(new Event('submit'))"><i class="fas fa-save"></i>Guardar Cambios</button></div>`;
+            modal.classList.add('active');
+        }
+
+        async function saveEditUser(event, id) {
+            event.preventDefault();
+            const fd = new FormData(event.target);
+            const u = users.find(user => user.id === id);
+            if (!u) return;
+            const patch = { name: fd.get('name'), email: fd.get('email'), sector: fd.get('sector'), ug: fd.get('ug'), role: fd.get('role') };
+            const { error } = await db.from('ef_profiles').update(patch).eq('id', id);
+            if (error) { showToast('Error: ' + error.message, 'error'); return; }
+            Object.assign(u, patch);
+            closeModal();
+            showToast('Usuario actualizado', 'success');
+            showView('usuarios');
+        }
+
+        function resetPassword(id) {
+            const u = users.find(user => user.id === id);
+            if (!u) return;
+            confirmDialog({
+                title: 'Restablecer contraseña',
+                icon: 'fa-envelope',
+                message: `¿Enviar un correo de restablecimiento de contraseña a <strong style="color: var(--text-primary);">${u.email}</strong>?`,
+                warning: 'El usuario recibirá un enlace para crear una nueva contraseña.',
+                confirmText: 'Enviar correo',
+                onConfirm: async () => {
+                    const { error } = await db.auth.resetPasswordForEmail(u.email);
+                    if (error) showToast('Error: ' + error.message, 'error');
+                    else showToast('Correo de restablecimiento enviado', 'success');
+                }
+            });
+        }
+
+        function deleteUser(id) {
+            const u = users.find(user => user.id === id);
+            if (!u) return;
+            confirmDialog({
+                title: 'Eliminar usuario',
+                danger: true,
+                message: `¿Seguro que querés eliminar al usuario <strong style="color: var(--text-primary);">${u.name}</strong>?`,
+                warning: 'Esta acción no se puede deshacer.',
+                confirmText: 'Eliminar usuario',
+                onConfirm: async () => {
+                    const { error } = await db.from('ef_profiles').delete().eq('id', id);
+                    if (error) { showToast('Error: ' + error.message, 'error'); return; }
+                    users = users.filter(user => user.id !== id);
+                    showToast('Usuario eliminado (perfil). El acceso se elimina desde el panel de Supabase.', 'success');
+                    showView('usuarios');
+                }
+            });
+        }
+
+        // ==================== PROFILE ====================
+        function renderPerfil() {
+            const sector = sectors.find(s => s.id === currentUser.sector);
+            const ug = UGs.find(u => u.id === currentUser.ug);
+            return `<div class="top-bar"><div><h1>Mi Perfil</h1><p style="margin-top: 0.25rem; font-size: 0.875rem;">Gestiona tu información y seguridad</p></div></div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                    <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 1rem; padding: 1.5rem;">
+                        <h3 style="color: var(--text-primary); font-size: 1rem; margin-bottom: 1rem;"><i class="fas fa-user" style="color: var(--primary); margin-right: 0.5rem;"></i>Información Personal</h3>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;">
+                            <div><span style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; display: block; margin-bottom: 0.25rem;">Nombre</span><span style="color: var(--text-primary); font-weight: 600;">${currentUser.name}</span></div>
+                            <div><span style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; display: block; margin-bottom: 0.25rem;">Usuario</span><span style="color: var(--text-primary); font-weight: 600;">${currentUser.email}</span></div>
+                            <div><span style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; display: block; margin-bottom: 0.25rem;">Email</span><span style="color: var(--text-primary); font-weight: 600;">${currentUser.email}</span></div>
+                            <div><span style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; display: block; margin-bottom: 0.25rem;">Sector</span><span style="color: var(--text-primary); font-weight: 600;">${sector?.name || currentUser.sector}</span></div>
+                            <div><span style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; display: block; margin-bottom: 0.25rem;">UG</span><span style="color: var(--text-primary); font-weight: 600;">${ug?.name || currentUser.ug}</span></div>
+                            <div><span style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; display: block; margin-bottom: 0.25rem;">Rol</span><span style="color: var(--text-primary); font-weight: 600; text-transform: uppercase;">${currentUser.role}</span></div>
+                        </div>
+                    </div>
+                    <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 1rem; padding: 1.5rem;">
+                        <h3 style="color: var(--text-primary); font-size: 1rem; margin-bottom: 1rem;"><i class="fas fa-lock" style="color: var(--primary); margin-right: 0.5rem;"></i>Cambiar Contraseña</h3>
+                        <form id="passwordForm" onsubmit="changePassword(event)">
+                            <div class="form-group"><label>Contraseña Actual</label><input type="password" name="current" required></div>
+                            <div class="form-group"><label>Nueva Contraseña</label><input type="password" name="new" required minlength="6" oninput="checkPasswordStrength(this.value)"></div>
+                            <div class="password-strength"><div class="password-strength-bar" id="strengthBar"></div></div>
+                            <div class="form-group"><label>Confirmar Nueva Contraseña</label><input type="password" name="confirm" required></div>
+                            <button type="submit" class="btn btn-primary" style="width: 100%;"><i class="fas fa-key"></i>Actualizar Contraseña</button>
+                        </form>
+                    </div>
+                </div>`;
+        }
+
+        function checkPasswordStrength(password) {
+            const bar = document.getElementById('strengthBar');
+            if (!bar) return;
+            let strength = 0;
+            if (password.length >= 6) strength++;
+            if (password.length >= 10) strength++;
+            if (/[A-Z]/.test(password)) strength++;
+            if (/[0-9]/.test(password)) strength++;
+            if (/[^A-Za-z0-9]/.test(password)) strength++;
+            bar.className = 'password-strength-bar';
+            if (strength <= 2) bar.classList.add('weak');
+            else if (strength <= 4) bar.classList.add('medium');
+            else bar.classList.add('strong');
+        }
+
+        async function changePassword(event) {
+            event.preventDefault();
+            const form = event.target;
+            const formData = new FormData(form);
+            const newPass = formData.get('new');
+            const confirm = formData.get('confirm');
+            if (newPass !== confirm) {
+                showToast('Las contraseñas no coinciden', 'error');
+                return;
+            }
+            if (newPass.length < 6) {
+                showToast('La contraseña debe tener al menos 6 caracteres', 'error');
+                return;
+            }
+            const { error } = await db.auth.updateUser({ password: newPass });
+            if (error) { showToast('Error: ' + error.message, 'error'); return; }
+            form.reset();
+            showToast('Contraseña actualizada exitosamente', 'success');
+        }
+
+        // ==================== ABM UG ====================
+        function renderAbmUg() {
+            return `<div class="top-bar"><div><h1>ABM de Unidades de Gestión</h1><p style="margin-top: 0.25rem; font-size: 0.875rem;">Gestión dinámica de UGs</p></div><div class="top-bar-actions"><button class="btn btn-primary" onclick="openUgModal()"><i class="fas fa-plus"></i>Nueva UG</button></div></div>
+                <div style="display: flex; flex-direction: column; gap: 0.75rem;">${UGs.map(ug => renderUgCard(ug)).join('')}</div>`;
+        }
+
+        function renderUgCard(ug) {
+            const count = requests.filter(r => r.ug === ug.id).length;
+            return `<div class="abm-card">
+                <div class="abm-card-avatar"><i class="fas fa-sitemap"></i></div>
+                <div class="abm-card-info">
+                    <div class="abm-card-name">${ug.name}</div>
+                    <div class="abm-card-meta"><i class="fas fa-hashtag" style="margin-right: 0.25rem;"></i>${ug.id} | <i class="fas fa-clipboard-list" style="margin-right: 0.25rem;"></i>${count} solicitudes asociadas</div>
+                </div>
+                <div class="abm-card-actions">
+                    <button class="card-btn" onclick="openEditUgModal('${ug.id}')" title="Editar"><i class="fas fa-edit"></i></button>
+                    <button class="card-btn" style="color: #ef4444;" onclick="deleteUg('${ug.id}')" title="Eliminar"><i class="fas fa-trash"></i></button>
+                </div>
+            </div>`;
+        }
+
+        function openUgModal() {
+            const modal = document.getElementById('modal');
+            const content = document.getElementById('modalContent');
+            content.innerHTML = `<div class="modal-header"><h2><i class="fas fa-plus" style="color: var(--primary); margin-right: 0.5rem;"></i>Nueva Unidad de Gestión</h2><button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button></div>
+                <div class="modal-body"><form id="newUgForm" onsubmit="saveNewUg(event)"><div class="form-group"><label>ID de la UG</label><input type="text" name="id" required placeholder="Ej: GSJ2" pattern="[A-Z0-9]+" title="Formato: código alfanumérico en mayúsculas (ej: GSJ2, NQN2)"><p class="form-hint">Formato: código alfanumérico en mayúsculas (ej: GSJ2, NQN2)</p></div><div class="form-group"><label>Nombre de la UG</label><input type="text" name="name" required placeholder="Ej: UG Marketing Digital"></div></form></div>
+                <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal()">Cancelar</button><button class="btn btn-primary" onclick="document.getElementById('newUgForm').dispatchEvent(new Event('submit'))"><i class="fas fa-save"></i>Crear UG</button></div>`;
+            modal.classList.add('active');
+        }
+
+        async function saveNewUg(event) {
+            event.preventDefault();
+            const form = event.target;
+            const formData = new FormData(form);
+            const id = formData.get('id').trim();
+            const name = formData.get('name').trim();
+            if (UGs.find(u => u.id === id)) {
+                showToast('Ya existe una UG con ese ID', 'error');
+                return;
+            }
+            if (UGs.find(u => u.name.toLowerCase() === name.toLowerCase())) {
+                showToast('Ya existe una UG con ese nombre', 'error');
+                return;
+            }
+            const { error } = await db.from('ef_ugs').insert({ id, name });
+            if (error) { showToast('Error al crear UG: ' + error.message, 'error'); return; }
+            UGs.push({ id, name });
+            closeModal();
+            showToast('UG creada exitosamente', 'success');
+            showView('abmUg');
+        }
+
+        function openEditUgModal(id) {
+            const ug = UGs.find(u => u.id === id);
+            if (!ug) return;
+            const modal = document.getElementById('modal');
+            const content = document.getElementById('modalContent');
+            content.innerHTML = `<div class="modal-header"><h2><i class="fas fa-edit" style="color: var(--primary); margin-right: 0.5rem;"></i>Editar Unidad de Gestión</h2><button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button></div>
+                <div class="modal-body"><form id="editUgForm" onsubmit="saveEditUg(event, '${id}')"><div class="form-group"><label>ID</label><input type="text" value="${ug.id}" disabled style="opacity: 0.6;"><p class="form-hint">El ID no se puede modificar</p></div><div class="form-group"><label>Nombre</label><input type="text" name="name" value="${ug.name}" required></div></form></div>
+                <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal()">Cancelar</button><button class="btn btn-primary" onclick="document.getElementById('editUgForm').dispatchEvent(new Event('submit'))"><i class="fas fa-save"></i>Guardar Cambios</button></div>`;
+            modal.classList.add('active');
+        }
+
+        function saveEditUg(event, id) {
+            event.preventDefault();
+            const form = event.target;
+            const formData = new FormData(form);
+            const name = formData.get('name').trim();
+            const ug = UGs.find(u => u.id === id);
+            if (ug) {
+                const existing = UGs.find(u => u.id !== id && u.name.toLowerCase() === name.toLowerCase());
+                if (existing) {
+                    showToast('Ya existe una UG con ese nombre', 'error');
+                    return;
+                }
+                ug.name = name;
+                saveData();
+                closeModal();
+                showToast('UG actualizada', 'success');
+                showView('abmUg');
+            }
+        }
+
+        function deleteUg(id) {
+            const ug = UGs.find(u => u.id === id);
+            if (!ug) return;
+            const associatedRequests = requests.filter(r => r.ug === id).length;
+            if (associatedRequests > 0) {
+                showToast(`No se puede eliminar: ${associatedRequests} solicitudes asociadas`, 'error');
+                return;
+            }
+            confirmDialog({
+                title: 'Eliminar UG',
+                danger: true,
+                message: `¿Seguro que querés eliminar la UG <strong style="color: var(--text-primary);">${ug.name}</strong>?`,
+                warning: 'Esta acción no se puede deshacer.',
+                confirmText: 'Eliminar UG',
+                onConfirm: async () => {
+                    const { error } = await db.from('ef_ugs').delete().eq('id', id);
+                    if (error) { showToast('Error: ' + error.message, 'error'); return; }
+                    UGs = UGs.filter(u => u.id !== id);
+                    showToast('UG eliminada', 'success');
+                    showView('abmUg');
+                }
+            });
+        }
+
+        // ==================== ABM SECTOR ====================
+        function renderAbmSector() {
+            return `<div class="top-bar"><div><h1>ABM de Sectores</h1><p style="margin-top: 0.25rem; font-size: 0.875rem;">Gestión dinámica de Sectores</p></div><div class="top-bar-actions"><button class="btn btn-primary" onclick="openSectorModal()"><i class="fas fa-plus"></i>Nuevo Sector</button></div></div>
+                <div style="display: flex; flex-direction: column; gap: 0.75rem;">${sectors.map(s => renderSectorCard(s)).join('')}</div>`;
+        }
+
+        function renderSectorCard(sector) {
+            const count = requests.filter(r => r.sector === sector.id).length;
+            return `<div class="abm-card">
+                <div class="abm-card-avatar"><i class="fas fa-building"></i></div>
+                <div class="abm-card-info">
+                    <div class="abm-card-name">${sector.name}</div>
+                    <div class="abm-card-meta"><i class="fas fa-hashtag" style="margin-right: 0.25rem;"></i>${sector.id} | <i class="fas fa-clipboard-list" style="margin-right: 0.25rem;"></i>${count} solicitudes asociadas</div>
+                </div>
+                <div class="abm-card-actions">
+                    <button class="card-btn" onclick="openEditSectorModal('${sector.id}')" title="Editar"><i class="fas fa-edit"></i></button>
+                    <button class="card-btn" style="color: #ef4444;" onclick="deleteSector('${sector.id}')" title="Eliminar"><i class="fas fa-trash"></i></button>
+                </div>
+            </div>`;
+        }
+
+        function openSectorModal() {
+            const modal = document.getElementById('modal');
+            const content = document.getElementById('modalContent');
+            content.innerHTML = `<div class="modal-header"><h2><i class="fas fa-plus" style="color: var(--primary); margin-right: 0.5rem;"></i>Nuevo Sector</h2><button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button></div>
+                <div class="modal-body"><form id="newSectorForm" onsubmit="saveNewSector(event)"><div class="form-group"><label>ID del Sector</label><input type="text" name="id" required placeholder="Ej: almacenes_norte" pattern="[a-z0-9_]+" title="Solo minúsculas, números y guiones bajos"><p class="form-hint">Solo minúsculas, números y guiones bajos (ej: almacenes_norte)</p></div><div class="form-group"><label>Nombre del Sector</label><input type="text" name="name" required placeholder="Ej: Marketing Digital"></div></form></div>
+                <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal()">Cancelar</button><button class="btn btn-primary" onclick="document.getElementById('newSectorForm').dispatchEvent(new Event('submit'))"><i class="fas fa-save"></i>Crear Sector</button></div>`;
+            modal.classList.add('active');
+        }
+
+        async function saveNewSector(event) {
+            event.preventDefault();
+            const form = event.target;
+            const formData = new FormData(form);
+            const id = formData.get('id').trim().toLowerCase();
+            const name = formData.get('name').trim();
+            if (sectors.find(s => s.id === id)) {
+                showToast('Ya existe un sector con ese ID', 'error');
+                return;
+            }
+            if (sectors.find(s => s.name.toLowerCase() === name.toLowerCase())) {
+                showToast('Ya existe un sector con ese nombre', 'error');
+                return;
+            }
+            const { error } = await db.from('ef_sectors').insert({ id, name });
+            if (error) { showToast('Error al crear sector: ' + error.message, 'error'); return; }
+            sectors.push({ id, name });
+            closeModal();
+            showToast('Sector creado exitosamente', 'success');
+            showView('abmSector');
+        }
+
+        function openEditSectorModal(id) {
+            const sector = sectors.find(s => s.id === id);
+            if (!sector) return;
+            const modal = document.getElementById('modal');
+            const content = document.getElementById('modalContent');
+            content.innerHTML = `<div class="modal-header"><h2><i class="fas fa-edit" style="color: var(--primary); margin-right: 0.5rem;"></i>Editar Sector</h2><button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button></div>
+                <div class="modal-body"><form id="editSectorForm" onsubmit="saveEditSector(event, '${id}')"><div class="form-group"><label>ID</label><input type="text" value="${sector.id}" disabled style="opacity: 0.6;"><p class="form-hint">El ID no se puede modificar</p></div><div class="form-group"><label>Nombre</label><input type="text" name="name" value="${sector.name}" required></div></form></div>
+                <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal()">Cancelar</button><button class="btn btn-primary" onclick="document.getElementById('editSectorForm').dispatchEvent(new Event('submit'))"><i class="fas fa-save"></i>Guardar Cambios</button></div>`;
+            modal.classList.add('active');
+        }
+
+        function saveEditSector(event, id) {
+            event.preventDefault();
+            const form = event.target;
+            const formData = new FormData(form);
+            const name = formData.get('name').trim();
+            const sector = sectors.find(s => s.id === id);
+            if (sector) {
+                const existing = sectors.find(s => s.id !== id && s.name.toLowerCase() === name.toLowerCase());
+                if (existing) {
+                    showToast('Ya existe un sector con ese nombre', 'error');
+                    return;
+                }
+                sector.name = name;
+                saveData();
+                closeModal();
+                showToast('Sector actualizado', 'success');
+                showView('abmSector');
+            }
+        }
+
+        function deleteSector(id) {
+            const sector = sectors.find(s => s.id === id);
+            if (!sector) return;
+            const associatedRequests = requests.filter(r => r.sector === id).length;
+            if (associatedRequests > 0) {
+                showToast(`No se puede eliminar: ${associatedRequests} solicitudes asociadas`, 'error');
+                return;
+            }
+            confirmDialog({
+                title: 'Eliminar sector',
+                danger: true,
+                message: `¿Seguro que querés eliminar el sector <strong style="color: var(--text-primary);">${sector.name}</strong>?`,
+                warning: 'Esta acción no se puede deshacer.',
+                confirmText: 'Eliminar sector',
+                onConfirm: async () => {
+                    const { error } = await db.from('ef_sectors').delete().eq('id', id);
+                    if (error) { showToast('Error: ' + error.message, 'error'); return; }
+                    sectors = sectors.filter(s => s.id !== id);
+                    showToast('Sector eliminado', 'success');
+                    showView('abmSector');
+                }
+            });
+        }
+
+        // ==================== UTILITIES ====================
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+        }
+
+        // Modal de confirmación propio (reemplaza al confirm() nativo, que a veces no aparece en vistas embebidas)
+        function confirmDialog(opts) {
+            const content = document.getElementById('modalContent');
+            content.innerHTML = `
+                <div class="modal-header">
+                    <h2><i class="fas ${opts.danger ? 'fa-triangle-exclamation' : 'fa-circle-question'}" style="color: ${opts.danger ? 'var(--danger)' : 'var(--primary)'}; margin-right: 0.5rem;"></i>${opts.title || 'Confirmar acción'}</h2>
+                    <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="modal-body">
+                    <p style="color: var(--text-secondary); line-height: 1.6; font-size: 0.9375rem;">${opts.message}</p>
+                    ${opts.warning ? `<p style="color: var(--text-muted); font-size: 0.8125rem; margin-top: 0.75rem;"><i class="fas fa-info-circle" style="margin-right: 0.375rem;"></i>${opts.warning}</p>` : ''}
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" onclick="closeModal()"><i class="fas fa-xmark"></i>Cancelar</button>
+                    <button class="btn ${opts.danger ? 'btn-danger' : 'btn-primary'}" id="confirmDialogBtn"><i class="fas ${opts.icon || 'fa-trash'}"></i>${opts.confirmText || 'Eliminar'}</button>
+                </div>`;
+            document.getElementById('modal').classList.add('active');
+            document.getElementById('confirmDialogBtn').onclick = () => {
+                closeModal();
+                if (typeof opts.onConfirm === 'function') opts.onConfirm();
+            };
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        function showToast(message, type) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            const icons = { success: 'fa-check-circle', error: 'fa-exclamation-circle', warning: 'fa-exclamation-triangle' };
+            const colors = { success: 'var(--success)', error: 'var(--danger)', warning: 'var(--warning)' };
+            toast.innerHTML = `<i class="fas ${icons[type]}" style="color: ${colors[type]}; font-size: 1.25rem;"></i><span style="font-weight: 500;">${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.animation = 'fadeOut 0.3s ease forwards';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        document.getElementById('modal').addEventListener('click', function(e) { if (e.target === this) closeModal(); });
+        document.getElementById('flyerOverlay').addEventListener('click', function(e) { if (e.target === this) closeFlyer(); });
+        document.addEventListener('keydown', function(e) { if (e.key === 'Escape') { closeModal(); closeFlyer(); } });
+
+        // Start
+        init();
+    </script>
+</body>
+</html>

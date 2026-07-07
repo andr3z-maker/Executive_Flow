@@ -2666,7 +2666,7 @@
             const status = isInformativa ? null : actionStatuses.find(s => s.id === req.status);
             const availableStatuses = isInformativa ? [] : actionStatuses;
 
-            document.getElementById('mainContent').innerHTML = `<div class="top-bar"><div><button class="btn btn-secondary" onclick="showView('${isInformativa ? 'informativas' : 'solicitudes'}')" style="margin-bottom: 0.5rem;"><i class="fas fa-arrow-left"></i>Volver</button><h1>${req.title}</h1><p style="margin-top: 0.25rem; font-size: 0.875rem;">${req.id}</p></div><div class="top-bar-actions">${canEdit ? `<button class="btn btn-secondary" onclick="openEditModal('${req.id}')"><i class="fas fa-edit"></i>Editar</button>` : ''}${isGerente && !isInformativa && req.status !== 'cerrada' ? `<button class="btn btn-primary" onclick="openDelegateModal('${req.id}')"><i class="fas fa-user-plus"></i>Delegar</button>` : ''}${canDeleteRequest(req) ? `<button class="btn btn-danger" onclick="deleteRequest('${req.id}')"><i class="fas fa-trash"></i>Eliminar</button>` : ''}</div></div>
+            document.getElementById('mainContent').innerHTML = `<div class="top-bar"><div><button class="btn btn-secondary" onclick="showView('${isInformativa ? 'informativas' : 'solicitudes'}')" style="margin-bottom: 0.5rem;"><i class="fas fa-arrow-left"></i>Volver</button><h1>${req.title}</h1><p style="margin-top: 0.25rem; font-size: 0.875rem;">${req.id}</p></div><div class="top-bar-actions">${canEdit ? `<button class="btn btn-secondary" onclick="openEditModal('${req.id}')"><i class="fas fa-edit"></i>Editar</button>` : ''}${isGerente && !isInformativa && req.status !== 'cerrada' ? `<button class="btn btn-primary" onclick="openDelegateModal('${req.id}')"><i class="fas fa-user-plus"></i>Delegar</button>` : ''}${isGerente && req.assignedTo ? `<button class="btn btn-secondary" onclick="undoDelegation('${req.id}')"><i class="fas fa-user-slash"></i>Quitar delegación</button>` : ''}${canDeleteRequest(req) ? `<button class="btn btn-danger" onclick="deleteRequest('${req.id}')"><i class="fas fa-trash"></i>Eliminar</button>` : ''}</div></div>
                 <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem;">
                     <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 1rem; padding: 1.5rem;">
                         <div style="display: flex; gap: 0.75rem; margin-bottom: 1.5rem; flex-wrap: wrap;">
@@ -2903,6 +2903,31 @@ Gerente`;
                 }
                 showDetail(id);
             }
+        }
+
+        // Quita la delegación: libera el responsable y vuelve el estado a Pendiente (solo gerente)
+        function undoDelegation(id) {
+            if (currentUser.role !== 'gerente') {
+                showToast('Solo el gerente puede quitar una delegación', 'error');
+                return;
+            }
+            const req = requests.find(r => r.id === id);
+            if (!req || !req.assignedTo) return;
+            const prev = users.find(u => u.id === req.assignedTo);
+            confirmDialog({
+                title: 'Quitar delegación',
+                icon: 'fa-user-slash',
+                message: `¿Quitar la delegación de <strong style="color: var(--text-primary);">${prev ? prev.name : 'el responsable'}</strong>? La solicitud volverá a estado <strong style="color: var(--text-primary);">Pendiente</strong>.`,
+                confirmText: 'Quitar delegación',
+                onConfirm: () => {
+                    req.assignedTo = null;
+                    req.status = 'pendiente';
+                    req.history.push({date: new Date().toLocaleString('es-ES'), action: `Delegación anulada${prev ? ' (era ' + prev.name + ')' : ''}`, user: currentUser.name});
+                    persistRequest(req);
+                    showToast('Delegación quitada · solicitud en Pendiente', 'success');
+                    showDetail(id);
+                }
+            });
         }
 
         // ==================== FLYER GENERATION ====================

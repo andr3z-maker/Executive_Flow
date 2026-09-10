@@ -3333,18 +3333,63 @@ Gerente`;
         function resetPassword(id) {
             const u = users.find(user => user.id === id);
             if (!u) return;
-            confirmDialog({
-                title: 'Restablecer contraseña',
-                icon: 'fa-envelope',
-                message: `¿Enviar un correo de restablecimiento de contraseña a <strong style="color: var(--text-primary);">${u.email}</strong>?`,
-                warning: 'El usuario recibirá un enlace para crear una nueva contraseña.',
-                confirmText: 'Enviar correo',
-                onConfirm: async () => {
-                    const { error } = await db.auth.resetPasswordForEmail(u.email);
-                    if (error) showToast('Error: ' + error.message, 'error');
-                    else showToast('Correo de restablecimiento enviado', 'success');
-                }
-            });
+            const content = document.getElementById('modalContent');
+            content.innerHTML = `<div class="modal-header"><h2><i class="fas fa-key" style="color: var(--primary); margin-right: 0.5rem;"></i>Blanquear contraseña</h2><button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button></div>
+                <div class="modal-body">
+                    <p style="color: var(--text-muted); margin-bottom: 1rem; line-height: 1.5;">Asigná una contraseña temporal a <strong style="color: var(--text-primary);">${escapeHtml(u.name)}</strong> (${escapeHtml(u.email)}).</p>
+                    <form id="adminResetPasswordForm" onsubmit="saveAdminResetPassword(event, '${u.id}')">
+                        <div class="form-group"><label>Contraseña temporal</label><input type="password" name="password" required minlength="8" autocomplete="new-password" placeholder="Mínimo 8 caracteres"></div>
+                        <div class="form-group"><label>Confirmar contraseña</label><input type="password" name="confirm" required minlength="8" autocomplete="new-password"></div>
+                    </form>
+                    <p class="form-hint" style="color: #fbbf24;"><i class="fas fa-triangle-exclamation"></i> Comunicásela al usuario por un medio seguro. Luego podrá cambiarla desde su perfil.</p>
+                </div>
+                <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal()">Cancelar</button><button class="btn btn-primary" id="adminResetPasswordBtn" onclick="document.getElementById('adminResetPasswordForm').requestSubmit()"><i class="fas fa-save"></i>Guardar contraseña</button></div>`;
+            document.getElementById('modal').classList.add('active');
+        }
+
+        async function saveAdminResetPassword(event, userId) {
+            event.preventDefault();
+            const formData = new FormData(event.target);
+            const password = formData.get('password');
+            if (password !== formData.get('confirm')) {
+                showToast('Las contraseñas no coinciden', 'error');
+                return;
+            }
+            if (password.length < 8) {
+                showToast('La contraseña debe tener al menos 8 caracteres', 'error');
+                return;
+            }
+
+            const button = document.getElementById('adminResetPasswordBtn');
+            button.disabled = true;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i>Guardando...';
+            const { data: { session } } = await db.auth.getSession();
+            if (!session) {
+                closeModal();
+                showToast('La sesión venció. Volvé a ingresar.', 'error');
+                showLogin();
+                return;
+            }
+
+            try {
+                const response = await fetch(`${SUPABASE_URL}/functions/v1/admin-reset-password`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${session.access_token}`,
+                        'apikey': SUPABASE_KEY
+                    },
+                    body: JSON.stringify({ userId, password })
+                });
+                const result = await response.json().catch(() => ({}));
+                if (!response.ok) throw new Error(result.error || 'No se pudo actualizar la contraseña');
+                closeModal();
+                showToast('Contraseña temporal actualizada correctamente', 'success');
+            } catch (error) {
+                button.disabled = false;
+                button.innerHTML = '<i class="fas fa-save"></i>Guardar contraseña';
+                showToast(error.message, 'error');
+            }
         }
 
         function deleteUser(id) {
